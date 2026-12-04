@@ -5,11 +5,15 @@ import { db, live } from '../db/db';
 import { createIncident } from '../lib/ops';
 import { joinRemote, syncEnabled, syncNow } from '../lib/sync';
 import { loadExercise, SCENARIOS } from '../data/scenario';
-import { fmt } from '../components/ui';
+import { fmt, displayName } from '../components/ui';
 import type { IncidentType } from '../db/types';
 import { AVC_SCENARIO, loadAvControlExercise } from '../modules/avcontrol/scenario';
 import { RESCUE_SCENARIOS, loadRescueExercise } from '../modules/rescue/scenario';
 import { AVY_SCENARIOS, loadAvalancheExercise } from '../avalanche/scenario';
+
+const TYPE_LABEL: Record<string, string> = {
+  'missing-person': 'Missing person search', 'avalanche-control': 'Avalanche control', 'large-rescue': 'Large rescue', avalanche: 'Large avalanche',
+};
 
 export function Home() {
   const nav = useNavigate();
@@ -41,16 +45,38 @@ export function Home() {
 
   return (
     <div className="home">
-      <header className="home-head"><h1>Banff ICS for Search</h1><p>ICS forms, operational periods and handovers for missing-person searches.</p></header>
+      <header className="home-head">
+        <img src="/icon.svg" alt="" />
+        <div>
+          <h1>Banff ICS</h1>
+          <p>ICS forms, operational periods, handovers and field check-ins for Visitor Safety incidents.</p>
+          <div className="home-types"><span>Missing person search</span><span>Large rescue</span><span>Large avalanche</span><span>Avalanche control</span></div>
+        </div>
+      </header>
+      {incidents.length > 0 && (
+        <section className="card">
+          <h2>Incidents on this device</h2>
+          <ul className="incident-list">{incidents.map((i) => (
+            <li key={i.id}>
+              <div className="il-main">
+                <div className="il-name">{i.exercise && <span className="tag">Exercise</span>} {displayName(i.name, i.exercise)}</div>
+                <div className="il-meta">{TYPE_LABEL[i.type ?? 'missing-person'] ?? i.type} · Code <code>{i.code}</code> · Started {fmt(i.startedAt)}</div>
+              </div>
+              <Link className="button primary-link" to={`/i/${i.id}`}>Command post</Link>
+              <Link className="button" to={`/i/${i.id}/field`}>📱 Field</Link>
+            </li>
+          ))}</ul>
+        </section>
+      )}
       <div className="home-grid">
         <section className="card">
           <h2>Join an incident</h2>
           <label className="field"><span>Incident code</span><input value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. ELK-4821" onKeyDown={(e) => e.key === 'Enter' && join()} /></label>
-          <div className="row">
-            <label className="check"><input type="radio" checked={role === 'command'} onChange={() => setRole('command')} /> Command post</label>
-            <label className="check"><input type="radio" checked={role === 'field'} onChange={() => setRole('field')} /> Field team (phone)</label>
+          <div className="segmented" role="radiogroup" aria-label="Join as">
+            <label><input type="radio" name="role" checked={role === 'command'} onChange={() => setRole('command')} /> Command post</label>
+            <label><input type="radio" name="role" checked={role === 'field'} onChange={() => setRole('field')} /> Field team (phone)</label>
           </div>
-          <button className="primary" onClick={join}>Join</button>
+          <button className="primary" disabled={!code.trim()} onClick={join}>Join incident</button>
           {msg && <p className="muted">{msg}</p>}
         </section>
         <section className="card">
@@ -84,7 +110,7 @@ export function Home() {
                 {AVY_SCENARIOS.map((s) => <option key={s.key} value={s.key}>{s.title}</option>)}
               </optgroup>
             </select></label>
-          <button onClick={async () => {
+          <button className="primary" onClick={async () => {
             const key = scenario === 'random' ? SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)]!.key : scenario;
             if (RESCUE_SCENARIOS.some((r) => r.key === key)) { const i = await loadRescueExercise(); return nav(`/i/${i.id}/rescue`); }
             if (AVY_SCENARIOS.some((s) => s.key === key)) { const i = await loadAvalancheExercise(); return nav(`/i/${i.id}/avalanche`); }
@@ -92,17 +118,6 @@ export function Home() {
           }}>Load tabletop exercise</button>
         </section>
       </div>
-      {incidents.length > 0 && (
-        <section className="card">
-          <h2>On this device</h2>
-          <table className="grid"><thead><tr><th>Incident</th><th>Code</th><th>Started</th><th /></tr></thead>
-            <tbody>{incidents.map((i) => (
-              <tr key={i.id}><td>{i.exercise && <span className="tag">EXERCISE</span>} {i.name}</td><td><code>{i.code}</code></td><td>{fmt(i.startedAt)}</td>
-                <td className="row"><Link to={`/i/${i.id}`}>Command post</Link><Link to={`/i/${i.id}/field`}>Field</Link></td></tr>
-            ))}</tbody>
-          </table>
-        </section>
-      )}
       <p className="muted center"><Link to="/reference">Reference data and templates</Link> · {syncEnabled ? 'Cloud sync available' : 'Local-only mode (cloud sync not configured)'} · Training data only</p>
     </div>
   );

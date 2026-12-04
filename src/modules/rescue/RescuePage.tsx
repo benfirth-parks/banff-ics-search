@@ -4,7 +4,7 @@ import { useCtx } from '../../pages/IncidentLayout';
 import { useTable } from '../../lib/hooks';
 import { db, patch, save, uid, nowIso } from '../../db/db';
 import type { Incident, OpPeriod } from '../../db/types';
-import { Text, Check, Select, RowTable, StringList, Box, fmt, fmtTime } from '../../components/ui';
+import { Text, Check, Select, RowTable, StringList, Box, fmt, fmtTime, Status } from '../../components/ui';
 import {
   emptyRescuePeriod, emptyMission, RESCUE_TYPES, ROPE_TYPES, ROPE_STATUS, FLIGHT_MISSIONS, PACKAGING, EVAC_METHODS, TRIAGE, PATIENT_STATUS,
   type RescuePeriod, type RescueMission, type Patient, type RescueLogEntry, type RopeSystem,
@@ -79,7 +79,7 @@ export function PatientBoard({ patients }: { patients: Patient[] }) {
   return (
     <table className="grid compact"><thead><tr><th>Pt</th><th>Triage</th><th>Status</th><th>Location</th><th>Evac</th><th>Destination</th></tr></thead>
       <tbody>{patients.map((p) => (
-        <tr key={p.id}><td><b>{p.label}</b> {p.name}</td><td><span className={triageClass(p.triage)}>{p.triage}</span></td><td>{p.status}</td>
+        <tr key={p.id}><td><b>{p.label}</b> {p.name}</td><td><span className={triageClass(p.triage)}>{p.triage}</span></td><td><Status s={p.status} /></td>
           <td>{p.location}</td><td>{p.evacMethod}</td><td>{p.destination}</td></tr>
       ))}</tbody></table>
   );
@@ -159,7 +159,7 @@ function RopeTable({ rows, onChange }: { rows: RopeSystem[]; onChange: (r: RopeS
             <td>{txt(i, 'location')}</td><td>{txt(i, 'anchors')}</td><td>{txt(i, 'mainline')}</td><td>{txt(i, 'belay')}</td><td>{txt(i, 'ma')}</td>
             <td>{txt(i, 'rigger')}</td><td>{txt(i, 'edge')}</td><td>{txt(i, 'attendant')}</td><td>{txt(i, 'checkedBy')}</td>
             <td><Select value={r.status} options={ROPE_STATUS} onChange={(status) => set(i, { status })} /></td>
-            <td className="no-print"><button className="link danger" onClick={() => onChange(rows.filter((_, j) => j !== i))}>✕</button></td>
+            <td className="no-print"><button className="link danger" aria-label="Remove" title="Remove" onClick={() => onChange(rows.filter((_, j) => j !== i))}>✕</button></td>
           </tr>
         ))}</tbody></table>
       <button className="small no-print" onClick={() => onChange([...rows, blank])}>+ Rope system</button>
@@ -219,7 +219,7 @@ function AviationTab({ incident, op, r, setR }: P) {
               <td><Select value={e.mission ?? ''} options={FLIGHT_MISSIONS} onChange={(mission) => setE(e, { mission })} /></td>
               <td><Text value={e.from} onCommit={(from) => setE(e, { from })} /></td><td><Text value={e.to} onCommit={(to) => setE(e, { to })} /></td>
               <td><Text value={e.load} onCommit={(load) => setE(e, { load })} /></td><td><Text value={e.notes} onCommit={(notes) => setE(e, { notes })} /></td>
-              <td className="no-print"><button className="link danger" onClick={() => setE(e, { deleted: true })}>✕</button></td></tr>
+              <td className="no-print"><button className="link danger" aria-label="Remove" title="Remove" onClick={() => setE(e, { deleted: true })}>✕</button></td></tr>
           ))}</tbody></table></div>
       </Box>
     </section>
@@ -281,7 +281,7 @@ function SafetyTab({ incident, op, r, setR }: P) {
             return (
               <tr key={e.id} className={long ? 'warn' : !e.outAt ? 'current' : ''}><td>{e.person}</td><td>{e.zone}</td><td>{fmtTime(e.time)}{long ? ' ⚠ over 2 h' : ''}</td>
                 <td>{e.outAt ? fmtTime(e.outAt) : <button className="small no-print" onClick={() => patch<RescueLogEntry>('rescueLog', e.id, { outAt: nowIso() })}>Mark out</button>}</td>
-                <td className="no-print"><button className="link danger" onClick={() => patch<RescueLogEntry>('rescueLog', e.id, { deleted: true })}>✕</button></td></tr>
+                <td className="no-print"><button className="link danger" aria-label="Remove" title="Remove" onClick={() => patch<RescueLogEntry>('rescueLog', e.id, { deleted: true })}>✕</button></td></tr>
             );
           })}</tbody></table>
       </Box>

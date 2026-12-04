@@ -5,7 +5,7 @@ import { useIncidentSync } from './IncidentLayout';
 import { save, patch, uid, nowIso } from '../db/db';
 import type { CheckIn, Team, Assignment } from '../db/types';
 import { getPosition, latLon } from '../lib/device';
-import { fmtTime } from '../components/ui';
+import { fmtTime, displayName, Status } from '../components/ui';
 import { SyncBadge } from '../components/SyncBadge';
 import { syncEnabled } from '../lib/sync';
 import { ClueForm } from '../components/ClueForm';
@@ -56,7 +56,7 @@ export function FieldPage() {
     <div className="field-app">
       <header className="field-head">
         <Link to="/">←</Link>
-        <div><b>{incident.name}</b><div className="muted small-print">Op period {op.number} · ends {fmtTime(op.end)}</div></div>
+        <div><b>{incident.exercise ? 'EXERCISE · ' : ''}{displayName(incident.name, incident.exercise)}</b><div className="muted small-print">Op period {op.number} · ends {fmtTime(op.end)}</div></div>
         <SyncBadge />
       </header>
       <div className="field-body">
@@ -67,10 +67,10 @@ export function FieldPage() {
           </select>
           <input placeholder="Your name" value={me} onChange={(e) => setMe(e.target.value)} />
         </div>
-        {!team ? <p className="muted">Pick your team to see your assignment.</p> : (
+        {!team ? <p className="empty">Pick your team to see your assignment and check in.</p> : (
           <>
             <section className="card">
-              <h3>Assignment {a?.number ?? '—'} <span className="tag">{a?.status ?? 'none'}</span></h3>
+              <h2>Assignment {a?.number ?? '—'} <Status s={a?.status} /></h2>
               {a ? (
                 <>
                   <p><b>Segment:</b> {a.segment || '—'}</p>
@@ -84,10 +84,10 @@ export function FieldPage() {
             </section>
             {incident.type === 'avalanche' && <AvyFieldPanel incidentId={incident.id} teamId={team.id} teamName={team.name} me={me} />}
             <section className="card">
-              <h3>Check in</h3>
+              <h2>Check in</h2>
               <input placeholder="Optional message" value={note} onChange={(e) => setNote(e.target.value)} />
               <div className="big-buttons">{statuses.map((s) => (
-                <button key={s} className={/assist/i.test(s) ? 'danger-btn' : ''} disabled={!!busy} onClick={() => checkIn(s)}>{busy === s ? 'Sending…' : s}</button>
+                <button key={s} className={/assist/i.test(s) ? 'danger-btn' : ''} style={/assist/i.test(s) ? { order: -1 } : undefined} disabled={!!busy} onClick={() => checkIn(s)}>{busy === s ? 'Sending…' : s}</button>
               ))}</div>
               <ul className="feed">{myCheckIns.map((c) => <li key={c.id}><b>{fmtTime(c.time)}</b> {c.status} {c.message && `· ${c.message}`} <span className="muted">{latLon(c.lat, c.lon)}</span>{c.dirty && syncEnabled ? ' ⏳' : ''}</li>)}</ul>
             </section>

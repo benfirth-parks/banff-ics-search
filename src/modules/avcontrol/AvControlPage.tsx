@@ -99,7 +99,7 @@ function Mission({ rec, op }: { rec: AvControlRec; op: OpPeriod }) {
             <div key={k}><Check label={label} value={!!rec.goNoGo[k]} onChange={(v) => up({ goNoGo: { ...rec.goNoGo, [k]: v } })} /></div>
           ))}
           {rec.goDecision
-            ? <p className="ok-text"><b>GO</b> given at {fmtTime(rec.goDecision.at)} by {rec.goDecision.by}. <button className="link danger" onClick={() => up({ goDecision: undefined })}>Withdraw</button></p>
+            ? <p className="ok-text"><b>GO</b> given at {fmtTime(rec.goDecision.at)} by {rec.goDecision.by}. <button className="link danger" aria-label="Remove" title="Remove" onClick={() => up({ goDecision: undefined })}>Withdraw</button></p>
             : (
               <div className="row">
                 <input placeholder="Your name" value={who} onChange={(e) => setWho(e.target.value)} />
@@ -130,7 +130,7 @@ function Mission({ rec, op }: { rec: AvControlRec; op: OpPeriod }) {
                   ))}</td>
                 <td>{fmtTime(c.closedAt)}</td><td>{fmtTime(c.sweptAt)}</td><td>{fmtTime(c.reopenedAt)}</td>
                 <td><Text value={c.notes} onCommit={(v) => setClosure(c.id, { notes: v })} /></td>
-                <td className="no-print"><button className="link danger" onClick={() => up({ closures: rec.closures.filter((x) => x.id !== c.id) })}>✕</button></td>
+                <td className="no-print"><button className="link danger" aria-label="Remove" title="Remove" onClick={() => up({ closures: rec.closures.filter((x) => x.id !== c.id) })}>✕</button></td>
               </tr>
             ))}</tbody>
           </table>
@@ -169,7 +169,7 @@ function Mission({ rec, op }: { rec: AvControlRec; op: OpPeriod }) {
                 <td><Select value={t.runout} options={RUNOUTS} onChange={(v) => setTarget(t.id, { runout: v })} /></td>
                 <td className="num"><Text value={t.depositDepth} onCommit={(v) => setTarget(t.id, { depositDepth: v })} /></td>
                 <td><Text value={t.notes} onCommit={(v) => setTarget(t.id, { notes: v })} /></td>
-                <td className="no-print"><button className="link danger" onClick={() => up({ targets: rec.targets.filter((x) => x.id !== t.id) })}>✕</button></td>
+                <td className="no-print"><button className="link danger" aria-label="Remove" title="Remove" onClick={() => up({ targets: rec.targets.filter((x) => x.id !== t.id) })}>✕</button></td>
               </tr>
             ))}</tbody>
           </table>
@@ -203,7 +203,7 @@ function Mission({ rec, op }: { rec: AvControlRec; op: OpPeriod }) {
           <Text label="Debris clearing, plowing and sweep notes" value={rec.cleanup} onCommit={(v) => up({ cleanup: v })} multiline rows={3} />
           <Check label="Road and runouts inspected, debris cleared" value={!!rec.roadClear} onChange={(v) => up({ roadClear: v })} />
           {rec.allClear ? (
-            <p className="ok-text"><b>All clear</b> at {fmtTime(rec.allClear.at)} by {rec.allClear.by}. Closures reopened. <button className="link danger" onClick={() => up({ allClear: undefined })}>Undo</button></p>
+            <p className="ok-text"><b>All clear</b> at {fmtTime(rec.allClear.at)} by {rec.allClear.by}. Closures reopened. <button className="link danger" aria-label="Remove" title="Remove" onClick={() => up({ allClear: undefined })}>Undo</button></p>
           ) : (
             <>
               {st.blockers.length > 0

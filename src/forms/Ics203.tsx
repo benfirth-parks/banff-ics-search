@@ -44,7 +44,7 @@ export function Ics203({ incident, op, update }: FormProps) {
                 <tr key={p.key}>
                   <td>{isCustom(p.key)
                     ? <span className="row nowrap"><Text value={op.org[p.key]?.title} onCommit={(v) => setField(p.key, 'title', v)} placeholder="Position title" />
-                        <button className="link no-print" title="Remove this row" onClick={() => void removeCustomPosition(op, p.key)}>✕</button></span>
+                        <button className="link danger no-print" aria-label="Remove this row" title="Remove this row" onClick={() => void removeCustomPosition(op, p.key)}>✕</button></span>
                     : p.title}</td>
                   <td className="name-cell"><Text list="staff-names" value={op.org[p.key]?.name} onCommit={(v) => setName(p.key, v)} /></td>
                   <td><Text value={op.org[p.key]?.callSign} onCommit={(v) => setField(p.key, 'callSign', v)} /></td>

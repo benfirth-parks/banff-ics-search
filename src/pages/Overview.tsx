@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useCtx } from './IncidentLayout';
 import { useTable } from '../lib/hooks';
-import { fmt, fmtTime } from '../components/ui';
+import { fmt, fmtTime, relTime, Status } from '../components/ui';
 import { positionTitle } from '../data/positions';
 import { RescueOverviewCard } from '../modules/rescue/OverviewCard';
 import { AvyOverviewCard } from '../avalanche/AvyOverviewCard';
@@ -17,11 +17,13 @@ export function Overview() {
   const handovers = useTable('handovers', incident.id).sort((a, b) => b.time.localeCompare(a.time)).slice(0, 5);
   const count = (s: string) => asg.filter((a) => a.status === s).length;
   const ends = new Date(op.end).getTime() - Date.now();
+  const isStale = (t: { status: string; lastCheckIn?: string }) => t.status === 'in-field' && !!t.lastCheckIn && Date.now() - new Date(t.lastCheckIn).getTime() > 60 * 60_000;
+  const overdue = teams.filter(isStale).length;
   return (
     <div className="overview">
       <div className="stats">
-        <div className="stat"><b>{op.number}</b><span>Op period · ends {fmt(op.end)}{ends < 2 * 3600_000 && ends > 0 ? ' (soon)' : ''}</span></div>
-        <div className="stat"><b>{teams.length}</b><span>Teams</span></div>
+        <div className={'stat' + (ends < 2 * 3600_000 ? ' alert' : '')}><b>{op.number}</b><span>Op period · ends {relTime(op.end)}</span><span className="small-print">{fmt(op.end)}</span></div>
+        <div className={'stat' + (overdue ? ' alert' : '')}><b>{teams.length}</b><span>Teams{overdue ? ` · ${overdue} overdue check-in` : ''}</span></div>
         <div className="stat"><b>{count('in-field')}/{asg.length}</b><span>Assignments in field</span></div>
         {incident.type !== 'avalanche-control' && <div className="stat"><b>{clues.length}</b><span>Clues</span></div>}
       </div>
@@ -40,16 +42,19 @@ export function Overview() {
         </section>
         <section className="card">
           <h3>Team status</h3>
-          <table className="grid compact"><thead><tr><th>Team</th><th>Status</th><th>Last check-in</th></tr></thead>
+          {teams.length === 0 ? <p className="empty">No teams yet. <Link to="teams">Add teams</Link></p> : (
+          <div className="table-wrap"><table className="grid compact"><thead><tr><th>Team</th><th>Status</th><th>Last check-in</th></tr></thead>
             <tbody>{teams.map((t) => {
-              const stale = t.status === 'in-field' && t.lastCheckIn && Date.now() - new Date(t.lastCheckIn).getTime() > 60 * 60_000;
-              return <tr key={t.id} className={stale ? 'warn' : ''}><td>{t.name}</td><td>{t.status}</td><td>{fmtTime(t.lastCheckIn) || '—'}{stale ? ' ⚠ overdue' : ''}</td></tr>;
+              const stale = isStale(t);
+              return <tr key={t.id} className={stale ? 'warn' : ''}><td>{t.name}</td><td><Status s={stale ? 'overdue' : t.status} label={stale ? 'overdue' : undefined} /></td><td>{t.lastCheckIn ? `${fmtTime(t.lastCheckIn)} (${relTime(t.lastCheckIn)})` : '—'}</td></tr>;
             })}</tbody>
-          </table>
+          </table></div>)}
           <h3>Recent check-ins</h3>
-          <ul className="feed">{checkIns.map((c) => <li key={c.id}><b>{fmtTime(c.time)}</b> {teams.find((t) => t.id === c.teamId)?.name ?? 'Team'}: {c.status}{c.message && ` · ${c.message}`}</li>)}</ul>
+          {checkIns.length === 0 ? <p className="empty">No check-ins yet. Field teams check in from the <Link to="field">field view</Link> on their phones.</p> :
+          <ul className="feed">{checkIns.map((c) => <li key={c.id}><b>{fmtTime(c.time)}</b> {teams.find((t) => t.id === c.teamId)?.name ?? 'Team'}: <Status s={/assist/i.test(c.status) ? 'alert' : 'ok'} label={c.status} />{c.message && ` ${c.message}`}</li>)}</ul>}
           <h3>Recent handovers</h3>
-          <ul className="feed">{handovers.map((h) => <li key={h.id}><b>{fmtTime(h.time)}</b> {positionTitle(h.positionKey, op.org)}: {h.outgoing} → {h.incoming}</li>)}</ul>
+          {handovers.length === 0 ? <p className="empty">No handovers yet. Record them under <Link to="periods">Op periods</Link>.</p> :
+          <ul className="feed">{handovers.map((h) => <li key={h.id}><b>{fmtTime(h.time)}</b> {positionTitle(h.positionKey, op.org)}: {h.outgoing} → {h.incoming}</li>)}</ul>}
         </section>
       </div>
     </div>
