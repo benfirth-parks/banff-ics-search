@@ -7,7 +7,7 @@ import { patch } from '../db/db';
 import type { Handover } from '../db/types';
 import { orgPositions, positionTitle } from '../data/positions';
 import { StaffDatalist } from '../forms/Ics203';
-import { fmt, toLocalInput, fromLocalInput } from '../components/ui';
+import { fmt, toLocalInput, fromLocalInput, Status } from '../components/ui';
 
 export function OpsPage() {
   const { incident, op } = useCtx();
@@ -37,7 +37,7 @@ export function OpsPage() {
         <table className="grid compact"><thead><tr><th>#</th><th>Start</th><th>End</th><th>Status</th><th>IC</th><th /></tr></thead>
           <tbody>{periods.map((p) => (
             <tr key={p.id} className={p.id === op.id ? 'current' : ''}>
-              <td>{p.number}</td><td>{fmt(p.start)}</td><td>{fmt(p.end)}</td><td>{p.id === op.id ? 'current' : p.status}</td><td>{p.org.ic?.name}</td>
+              <td>{p.number}</td><td>{fmt(p.start)}</td><td>{fmt(p.end)}</td><td><Status s={p.id === op.id ? 'current' : p.status} /></td><td>{p.org.ic?.name}</td>
               <td><Link to={`/i/${incident.id}/print?op=${p.id}`} target="_blank">IAP</Link></td>
             </tr>
           ))}</tbody>

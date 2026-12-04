@@ -49,7 +49,7 @@ export function Ics201({ incident, op, update }: FormProps) {
               ))}
               <td><input type="checkbox" checked={r.arrived} onChange={(e) => patch<ResourceRow>('resources', r.id, { arrived: e.target.checked })} /></td>
               <td><Text value={r.notes} onCommit={(v) => patch<ResourceRow>('resources', r.id, { notes: v })} /></td>
-              <td className="no-print"><button className="link danger" onClick={() => softDelete('resources', r.id)}>✕</button></td>
+              <td className="no-print"><button className="link danger" aria-label="Remove" title="Remove" onClick={() => softDelete('resources', r.id)}>✕</button></td>
             </tr>
           ))}</tbody>
         </table>

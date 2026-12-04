@@ -19,7 +19,7 @@ function TableEditor<T extends { id: string }>(props: { title: string; table: Ta
           <tr key={r.id}>{props.cols.map((c) => (
             <td key={c.key}><Text value={c.list ? (r[c.key] as string[]).join(', ') : String(r[c.key] ?? '')}
               onCommit={(v) => props.table.update(r.id, { [c.key]: c.list ? v.split(',').map((s) => s.trim()).filter(Boolean) : v } as never)} /></td>
-          ))}<td><button className="link danger" onClick={() => props.table.delete(r.id)}>✕</button></td></tr>
+          ))}<td><button className="link danger" aria-label="Remove" title="Remove" onClick={() => props.table.delete(r.id)}>✕</button></td></tr>
         ))}</tbody>
       </table></div>
       <button className="small" onClick={() => props.table.add({ id: uid(), ...Object.fromEntries(props.cols.map((c) => [c.key, c.list ? [] : ''])) } as T)}>+ Add</button>

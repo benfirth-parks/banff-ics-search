@@ -4,7 +4,7 @@ import { useCtx } from './IncidentLayout';
 import { useTable, usePickList } from '../lib/hooks';
 import { save, patch, uid, nowIso, softDelete } from '../db/db';
 import type { Team, Assignment } from '../db/types';
-import { Text, Select, fmtTime, fmt } from '../components/ui';
+import { Text, Select, fmtTime, fmt, Status } from '../components/ui';
 import { StaffDatalist } from '../forms/Ics203';
 import { DebriefForm } from '../components/DebriefForm';
 import { newAssignment } from '../forms/Ics204';
@@ -42,7 +42,7 @@ export function TeamsPage() {
               <td><Text value={t.contact} onCommit={(v) => upT(t, { contact: v })} /></td>
               <td><Select value={t.status} options={STATUSES} onChange={(v) => upT(t, { status: v as Team['status'] })} /></td>
               <td>{fmtTime(t.lastCheckIn) || '—'}</td>
-              <td><button className="link danger" onClick={() => confirm(`Remove ${t.name}?`) && softDelete('teams', t.id)}>✕</button></td>
+              <td><button className="link danger" aria-label="Remove" title="Remove" onClick={() => confirm(`Remove ${t.name}?`) && softDelete('teams', t.id)}>✕</button></td>
             </tr>
           ))}</tbody>
         </table></div>
@@ -80,11 +80,12 @@ export function TeamsPage() {
 
       <section className="card">
         <h2>Check-in log</h2>
-        <table className="grid compact"><thead><tr><th>Time</th><th>Team</th><th>Status</th><th>Message</th><th>Position</th><th>By</th></tr></thead>
+        {checkIns.length === 0 ? <p className="empty">No check-ins yet. Teams check in from the field view on their phones.</p> :
+        <div className="table-wrap"><table className="grid compact"><thead><tr><th>Time</th><th>Team</th><th>Status</th><th>Message</th><th>Position</th><th>By</th></tr></thead>
           <tbody>{checkIns.map((c) => (
-            <tr key={c.id}><td>{fmtTime(c.time)}</td><td>{teams.find((t) => t.id === c.teamId)?.name ?? '(previous period)'}</td><td>{c.status}</td><td>{c.message}</td><td>{latLon(c.lat, c.lon)}</td><td>{c.by}</td></tr>
+            <tr key={c.id}><td>{fmtTime(c.time)}</td><td>{teams.find((t) => t.id === c.teamId)?.name ?? '(previous period)'}</td><td><Status s={/assist/i.test(c.status) ? 'alert' : 'ok'} label={c.status} /></td><td>{c.message}</td><td>{latLon(c.lat, c.lon)}</td><td>{c.by}</td></tr>
           ))}</tbody>
-        </table>
+        </table></div>}
       </section>
     </div>
   );

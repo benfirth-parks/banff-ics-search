@@ -66,7 +66,7 @@ export function RowTable<T extends object>(props: {
                     : <Text value={String((r as Record<string, unknown>)[c.key] ?? '')} onCommit={(v) => set(i, c.key, v)} />}
                 </td>
               ))}
-              <td className="no-print"><button className="link danger" onClick={() => props.onChange(props.rows.filter((_, j) => j !== i))}>✕</button></td>
+              <td className="no-print"><button className="link danger" aria-label="Remove row" title="Remove row" onClick={() => props.onChange(props.rows.filter((_, j) => j !== i))}>✕</button></td>
             </tr>
           ))}
         </tbody>
@@ -84,7 +84,7 @@ export function StringList(props: { items: string[]; onChange: (v: string[]) => 
         {props.items.map((s, i) => (
           <li key={i}>
             <Text value={s} multiline rows={1} onCommit={(v) => props.onChange(props.items.map((x, j) => (j === i ? v : x)))} />
-            <button className="link danger no-print" onClick={() => props.onChange(props.items.filter((_, j) => j !== i))}>✕</button>
+            <button className="link danger no-print" aria-label="Remove" title="Remove" onClick={() => props.onChange(props.items.filter((_, j) => j !== i))}>✕</button>
           </li>
         ))}
       </ol>
@@ -128,3 +128,20 @@ export const toLocalInput = (iso?: string) => {
   return new Date(d.getTime() - off * 60000).toISOString().slice(0, 16);
 };
 export const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : '');
+
+/** Coloured status chip (team, assignment, period...). */
+export const Status = (p: { s?: string; label?: string }) => {
+  const s = (p.s || 'none').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return <span className={'pill s-' + s}>{p.label ?? (p.s || 'none').replace(/-/g, ' ')}</span>;
+};
+
+/** Incident names from tabletop scenarios start with "EXERCISE"; the badge already says so. */
+export const displayName = (name: string, exercise?: boolean) => (exercise ? name.replace(/^EXERCISE[\s:.-]+/i, '') : name);
+
+/** "in 3 h 20 min" / "12 min ago". */
+export const relTime = (iso?: string) => {
+  if (!iso) return '';
+  const m = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
+  const a = Math.abs(m); const txt = a >= 60 ? `${Math.floor(a / 60)} h${a % 60 ? ` ${a % 60} min` : ''}` : `${a} min`;
+  return m >= 0 ? `in ${txt}` : `${txt} ago`;
+};

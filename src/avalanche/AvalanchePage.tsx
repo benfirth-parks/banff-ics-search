@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useCtx } from '../pages/IncidentLayout';
 import { useTable } from '../lib/hooks';
 import { nowIso, softDelete } from '../db/db';
-import { Text, Select, Check, fmt, fmtTime, toLocalInput, fromLocalInput } from '../components/ui';
+import { Text, Select, Check, fmt, fmtTime, toLocalInput, fromLocalInput, Status } from '../components/ui';
 import { useAvy, useNow, patchSite, patchParty, patchArea, addParty, addArea, minsLabel } from './hooks';
 import {
   STATUS_LABEL, STILL_MISSING, TRIAGE_LABEL, AREA_METHODS, burialMinutes, burialPhase,
@@ -92,7 +92,7 @@ function Board({ site, parties, areas, now, teams }: { site: AvySite; parties: A
             <tbody>{areas.map((a) => (
               <tr key={a.id} className={a.priority === 'high' && a.status !== 'complete' ? 'warn' : ''}>
                 <td><b>{a.name}</b> <span className="muted">{a.priority}</span></td><td>{a.method}</td>
-                <td>{teams.find((t) => t.id === a.teamId)?.name ?? a.teamText}</td><td>{a.status}</td><td>{a.coverage && `${a.coverage}%`}</td>
+                <td>{teams.find((t) => t.id === a.teamId)?.name ?? a.teamText}</td><td><Status s={a.status} /></td><td>{a.coverage && `${a.coverage}%`}</td>
               </tr>
             ))}</tbody>
           </table>
@@ -179,7 +179,7 @@ function Areas({ incidentId, areas, parties, teamOpts }: { incidentId: string; a
                 <td><Select value={a.status} options={['not-started', 'in-progress', 'complete', 'suspended']} onChange={(v) => set({ status: v as AvyArea['status'] })} /></td>
                 <td><Text value={a.coverage} onCommit={(v) => set({ coverage: v })} /></td>
                 <td><Text value={a.notes} multiline rows={1} onCommit={(v) => set({ notes: v })} />{found && <div className="muted small-print">Parties: {found}</div>}</td>
-                <td className="no-print"><button className="link danger" onClick={() => softDelete('avyAreas', a.id)}>✕</button></td>
+                <td className="no-print"><button className="link danger" aria-label="Remove" title="Remove" onClick={() => softDelete('avyAreas', a.id)}>✕</button></td>
               </tr>
             );
           })}</tbody>
