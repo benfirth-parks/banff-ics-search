@@ -38,7 +38,7 @@ export function Ics203({ incident, op, update }: FormProps) {
       <div className="cols2">
         {SECTIONS.map((sec) => (
           <Box key={sec} title={sec}>
-            <table className="grid compact">
+            <div className="table-wrap"><table className="grid compact">
               <thead><tr><th>Position</th><th>Name</th><th>Call sign</th><th>Agency</th><th>Reports to</th></tr></thead>
               <tbody>{positions.filter((p) => p.section === sec).map((p) => (
                 <tr key={p.key}>
@@ -54,7 +54,7 @@ export function Ics203({ incident, op, update }: FormProps) {
                     : <span className="muted">{p.parent ? titleOf(p.parent) : '—'}</span>}</td>
                 </tr>
               ))}</tbody>
-            </table>
+            </table></div>
             <button className="small no-print" onClick={() => addPerson(sec)}>+ Add person to {sec}</button>
           </Box>
         ))}
@@ -63,7 +63,7 @@ export function Ics203({ incident, op, update }: FormProps) {
         {teams.length === 0
           ? <p className="muted">No teams this period. Add them on Teams &amp; assignments.</p>
           : (
-            <table className="grid compact">
+            <div className="table-wrap"><table className="grid compact">
               <thead><tr><th>Strike team</th><th>Kind</th><th>Leader</th><th>Call sign</th><th>Members</th><th>Reports to</th></tr></thead>
               <tbody>{teams.map((t) => (
                 <tr key={t.id}>
@@ -72,7 +72,7 @@ export function Ics203({ incident, op, update }: FormProps) {
                   <td><Select value={t.reportsTo || defaultTeamLead(op.org)} options={leadOptions()} onChange={(v) => upTeam(t, { reportsTo: v })} /></td>
                 </tr>
               ))}</tbody>
-            </table>
+            </table></div>
           )}
       </Box>
     </FormFrame>

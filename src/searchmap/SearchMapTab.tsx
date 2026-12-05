@@ -307,9 +307,9 @@ function Builder({ rec, subject, incidentName, opNumber, assignments, periods }:
         ) : (
           <>
             {input.rings.length > 0 && (
-              <table className="grid compact"><thead><tr><th>% of finds</th><th>Ring (km)</th><th>Dispersion (°)</th></tr></thead>
+              <div className="table-wrap"><table className="grid compact"><thead><tr><th>% of finds</th><th>Ring (km)</th><th>Dispersion (°)</th></tr></thead>
                 <tbody>{input.rings.map((r) => <tr key={r.percent}><td>{r.percent}%</td><td>{r.distanceKm}</td><td>{input.dispersion?.find((d) => d.percent === r.percent)?.angleDeg ?? '–'}</td></tr>)}</tbody>
-              </table>
+              </table></div>
             )}
             {input.ringSource && <p className="cap">{input.ringSource}</p>}
             <button className="link" onClick={switchToManual}>Enter values by hand instead</button>
@@ -392,12 +392,12 @@ function Builder({ rec, subject, incidentName, opNumber, assignments, periods }:
 
 function ManualRows({ rows, onChange, label }: { rows: { percent: string; value: string }[]; onChange: (r: { percent: string; value: string }[]) => void; label: string }) {
   return (
-    <table className="grid compact"><thead><tr><th>% of finds</th><th>{label}</th></tr></thead>
+    <div className="table-wrap"><table className="grid compact"><thead><tr><th>% of finds</th><th>{label}</th></tr></thead>
       <tbody>{rows.map((r, i) => (
         <tr key={r.percent}><td>{r.percent}%</td>
           <td><input inputMode="decimal" value={r.value} onChange={(e) => onChange(rows.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))} /></td></tr>
       ))}</tbody>
-    </table>
+    </table></div>
   );
 }
 

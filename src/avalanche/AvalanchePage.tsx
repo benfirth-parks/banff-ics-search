@@ -68,7 +68,7 @@ function Board({ site, parties, areas, now, teams }: { site: AvySite; parties: A
       <section className="card">
         <h3>Involved parties</h3>
         {parties.length === 0 ? <p className="muted">No parties yet. Add them on the Involved parties tab.</p> : (
-          <table className="grid compact"><thead><tr><th>#</th><th>Name</th><th>Status</th><th>Buried</th><th>Triage</th></tr></thead>
+          <div className="table-wrap"><table className="grid compact"><thead><tr><th>#</th><th>Name</th><th>Status</th><th>Buried</th><th>Triage</th></tr></thead>
             <tbody>{parties.map((p) => {
               const m = burialMinutes(site, p, now);
               return (
@@ -80,7 +80,7 @@ function Board({ site, parties, areas, now, teams }: { site: AvySite; parties: A
                 </tr>
               );
             })}</tbody>
-          </table>
+          </table></div>
         )}
         <h3>Triage</h3>
         <div className="row">{(['red', 'yellow', 'green', 'black'] as const).map((t) => <span key={t} className={'triage t-' + t}>{t}: {tri(t)}</span>)}</div>
@@ -88,14 +88,14 @@ function Board({ site, parties, areas, now, teams }: { site: AvySite; parties: A
       <section className="card">
         <h3>Debris search areas</h3>
         {areas.length === 0 ? <p className="muted">No areas yet.</p> : (
-          <table className="grid compact"><thead><tr><th>Area</th><th>Method</th><th>Team</th><th>Status</th><th>Cov.</th></tr></thead>
+          <div className="table-wrap"><table className="grid compact"><thead><tr><th>Area</th><th>Method</th><th>Team</th><th>Status</th><th>Cov.</th></tr></thead>
             <tbody>{areas.map((a) => (
               <tr key={a.id} className={a.priority === 'high' && a.status !== 'complete' ? 'warn' : ''}>
                 <td><b>{a.name}</b> <span className="muted">{a.priority}</span></td><td>{a.method}</td>
                 <td>{teams.find((t) => t.id === a.teamId)?.name ?? a.teamText}</td><td><Status s={a.status} /></td><td>{a.coverage && `${a.coverage}%`}</td>
               </tr>
             ))}</tbody>
-          </table>
+          </table></div>
         )}
         <h3>Rescuer safety</h3>
         <p><b>Guard:</b> {site.guardName || '—'} {site.guardPosition && `at ${site.guardPosition}`} {site.guardChannel && `· ${site.guardChannel}`}</p>
