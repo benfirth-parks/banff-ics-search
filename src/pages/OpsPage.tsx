@@ -34,14 +34,14 @@ export function OpsPage() {
     <div className="ops">
       <section className="card">
         <h2>Operational periods</h2>
-        <table className="grid compact"><thead><tr><th>#</th><th>Start</th><th>End</th><th>Status</th><th>IC</th><th /></tr></thead>
+        <div className="table-wrap"><table className="grid compact"><thead><tr><th>#</th><th>Start</th><th>End</th><th>Status</th><th>IC</th><th /></tr></thead>
           <tbody>{periods.map((p) => (
             <tr key={p.id} className={p.id === op.id ? 'current' : ''}>
               <td>{p.number}</td><td>{fmt(p.start)}</td><td>{fmt(p.end)}</td><td><Status s={p.id === op.id ? 'current' : p.status} /></td><td>{p.org.ic?.name}</td>
               <td><Link to={`/i/${incident.id}/print?op=${p.id}`} target="_blank">IAP</Link></td>
             </tr>
           ))}</tbody>
-        </table>
+        </table></div>
         <h3>Roll over to operational period {op.number + 1}</h3>
         <p className="muted">Copies the organization, objectives, command emphasis, comms (205), medical (206), safety (208) and teams forward. Assignments not marked complete are copied as drafts for re-tasking. Everything stays editable.</p>
         <div className="row">
@@ -62,11 +62,11 @@ export function OpsPage() {
 
       <section className="card">
         <h2>Position history</h2>
-        <table className="grid compact"><thead><tr><th>Position</th><th>Name</th><th>From</th><th>To</th><th>How</th></tr></thead>
+        <div className="table-wrap"><table className="grid compact"><thead><tr><th>Position</th><th>Name</th><th>From</th><th>To</th><th>How</th></tr></thead>
           <tbody>{[...new Set(history.map((x) => x.positionKey))].sort((a, b) => orderOf(a) - orderOf(b)).flatMap((k) => history.filter((x) => x.positionKey === k).map((x) => (
             <tr key={x.id}><td>{positionTitle(k, op.org)}</td><td>{x.name}</td><td>{fmt(x.start)}</td><td>{x.end ? fmt(x.end) : 'now'}</td><td>{x.reason}</td></tr>
           )))}</tbody>
-        </table>
+        </table></div>
       </section>
     </div>
   );

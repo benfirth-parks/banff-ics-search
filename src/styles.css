@@ -235,3 +235,44 @@ ol.strings textarea, .autogrow textarea { field-sizing: content; min-height: 38p
 .avc-targets td:nth-child(3) select { min-width: 10em; }
 table.grid td textarea { field-sizing: content; }
 @media screen and (max-width: 700px) { .form-head { grid-template-columns: auto 1fr; } .form-meta { grid-column: 1 / -1; text-align: left; } }
+
+/* Phones and small tablets */
+.table-wrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+@media (max-width: 800px) {
+  .cols2, .cols3, .cols4, .home-grid, .sm-grid { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card, .form-sheet, .box, section { min-width: 0; }
+  .table-wrap { margin: 0 -2px; }
+  .sm-out { position: static; }
+}
+@media (max-width: 700px) {
+  body { overflow-x: clip; } /* last-resort guard; real fixes below */
+  input, textarea, select { font-size: 16px; } /* stops iOS zooming on focus */
+  .card { padding: 12px 12px; border-radius: 10px; }
+  .form-body, .form-head, .form-foot { padding-left: 8px; padding-right: 8px; }
+  .form-title { font-size: 1rem; }
+  .row .field { min-width: 0; flex-basis: 100%; }
+  .toolbar.row > *, .toolbar .row > * { flex: 1 1 auto; }
+  .toolbar select { width: 100%; }
+  .subtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .subtabs::-webkit-scrollbar { display: none; }
+  .subtabs button { flex: none; }
+  .segmented { width: 100%; } .segmented label { flex: 1; text-align: center; }
+  .debrief-view dl div { grid-template-columns: 110px 1fr; }
+  .org-node { min-width: 90px; font-size: 0.72rem; }
+  .incident-list .il-main { min-width: 0; flex-basis: 100%; }
+  .sm-map.full { padding: 8px; }
+  h2 { font-size: 1.05rem; }
+  table.grid td input:not([type=checkbox]):not([type=radio]), table.grid td select { min-width: 7.5em; }
+  table.grid td textarea { min-width: 11em; }
+}
+@media (pointer: coarse) {
+  button, .button { min-height: 44px; }
+  button.small, .button.small { min-height: 38px; }
+  button.link.danger { min-width: 40px; min-height: 40px; }
+  .tabs a { padding-top: 13px; padding-bottom: 13px; }
+  .subtabs button { min-height: 40px; }
+  .check { min-height: 40px; }
+  input[type=checkbox], input[type=radio] { width: 20px; height: 20px; }
+  table.grid td input, table.grid td select { min-height: 40px; }
+}

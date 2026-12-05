@@ -77,11 +77,11 @@ export const triageClass = (t: string) => 'triage t-' + t.toLowerCase();
 
 export function PatientBoard({ patients }: { patients: Patient[] }) {
   return (
-    <table className="grid compact"><thead><tr><th>Pt</th><th>Triage</th><th>Status</th><th>Location</th><th>Evac</th><th>Destination</th></tr></thead>
+    <div className="table-wrap"><table className="grid compact"><thead><tr><th>Pt</th><th>Triage</th><th>Status</th><th>Location</th><th>Evac</th><th>Destination</th></tr></thead>
       <tbody>{patients.map((p) => (
         <tr key={p.id}><td><b>{p.label}</b> {p.name}</td><td><span className={triageClass(p.triage)}>{p.triage}</span></td><td><Status s={p.status} /></td>
           <td>{p.location}</td><td>{p.evacMethod}</td><td>{p.destination}</td></tr>
-      ))}</tbody></table>
+      ))}</tbody></table></div>
   );
 }
 
@@ -275,7 +275,7 @@ function SafetyTab({ incident, op, r, setR }: P) {
       <Text label="Work / rest and rotation plan" multiline value={r.workRest} onCommit={(workRest) => setR({ workRest })} />
       <Box title={`Personnel in the hazard zone (${inZone.length} in now)`}>
         <ZoneEntry onAdd={enter} />
-        <table className="grid compact"><thead><tr><th>Person / team</th><th>Zone</th><th>In</th><th>Out</th><th className="no-print" /></tr></thead>
+        <div className="table-wrap"><table className="grid compact"><thead><tr><th>Person / team</th><th>Zone</th><th>In</th><th>Out</th><th className="no-print" /></tr></thead>
           <tbody>{zone.map((e) => {
             const long = !e.outAt && Date.now() - new Date(e.time).getTime() > 2 * 3600_000;
             return (
@@ -283,7 +283,7 @@ function SafetyTab({ incident, op, r, setR }: P) {
                 <td>{e.outAt ? fmtTime(e.outAt) : <button className="small no-print" onClick={() => patch<RescueLogEntry>('rescueLog', e.id, { outAt: nowIso() })}>Mark out</button>}</td>
                 <td className="no-print"><button className="link danger" aria-label="Remove" title="Remove" onClick={() => patch<RescueLogEntry>('rescueLog', e.id, { deleted: true })}>✕</button></td></tr>
             );
-          })}</tbody></table>
+          })}</tbody></table></div>
       </Box>
       <p className="muted small-print">The ICS 208 Safety Message still goes in the IAP; use <Link to={`/i/${incident.id}/forms/208`}>ICS 208</Link> for the briefing version.</p>
     </section>

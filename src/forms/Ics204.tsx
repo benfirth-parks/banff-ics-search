@@ -55,9 +55,9 @@ function One({ a, teams, channels, incident, op, update }: FormProps & { a: Assi
         <Select value={a.teamId ?? ''} blank="— choose team —" options={teams.map((t) => ({ value: t.id, label: `${t.name} (${t.type})` }))}
           onChange={(v) => { up({ teamId: v || undefined, status: v && a.status === 'draft' ? 'assigned' : a.status }); if (v) patch<Team>('teams', v, { status: 'assigned' }); }} />
         {team && (
-          <table className="grid compact"><thead><tr><th>Resource identifier</th><th>Leader</th><th># persons</th><th>Contact</th><th>Members</th></tr></thead>
+          <div className="table-wrap"><table className="grid compact"><thead><tr><th>Resource identifier</th><th>Leader</th><th># persons</th><th>Contact</th><th>Members</th></tr></thead>
             <tbody><tr><td>{team.name} · {team.type}</td><td>{team.leader} {team.leaderCallSign && `(${team.leaderCallSign})`}</td><td>{team.members.length + 1}</td><td>{team.contact}</td><td>{team.members.join(', ')}</td></tr></tbody>
-          </table>
+          </table></div>
         )}
       </Box>
       <Box n="6" title="Work assignment">

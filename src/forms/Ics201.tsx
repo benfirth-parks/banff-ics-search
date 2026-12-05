@@ -35,13 +35,13 @@ export function Ics201({ incident, op, update }: FormProps) {
       </Box>
       <Box n="8" title="Current organization (full detail on ICS 203 / 207)">
         {filled.length === 0 ? <p className="muted">No positions filled yet.</p> : (
-          <table className="grid compact"><tbody>{filled.map((p) => (
+          <div className="table-wrap"><table className="grid compact"><tbody>{filled.map((p) => (
             <tr key={p.key}><td>{p.title}</td><td>{op.org[p.key].name}</td><td>{op.org[p.key].callSign}</td></tr>
-          ))}</tbody></table>
+          ))}</tbody></table></div>
         )}
       </Box>
       <Box n="9" title="Resource summary">
-        <table className="grid"><thead><tr><th>Resource</th><th>Identifier</th><th>Date/time ordered</th><th>ETA</th><th>Arrived</th><th>Notes (location / assignment / status)</th><th className="no-print" /></tr></thead>
+        <div className="table-wrap"><table className="grid"><thead><tr><th>Resource</th><th>Identifier</th><th>Date/time ordered</th><th>ETA</th><th>Arrived</th><th>Notes (location / assignment / status)</th><th className="no-print" /></tr></thead>
           <tbody>{resources.map((r) => (
             <tr key={r.id}>
               {(['resource', 'identifier', 'ordered', 'eta'] as const).map((k) => (
@@ -52,7 +52,7 @@ export function Ics201({ incident, op, update }: FormProps) {
               <td className="no-print"><button className="link danger" aria-label="Remove" title="Remove" onClick={() => softDelete('resources', r.id)}>✕</button></td>
             </tr>
           ))}</tbody>
-        </table>
+        </table></div>
         <button className="small no-print" onClick={() => save<ResourceRow>('resources', {
           id: uid(), incidentId: incident.id, updatedAt: nowIso(), resource: '', identifier: '', ordered: fmt(nowIso()), eta: '', arrived: false, notes: '',
         })}>+ Resource</button>

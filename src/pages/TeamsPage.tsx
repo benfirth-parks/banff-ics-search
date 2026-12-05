@@ -52,7 +52,7 @@ export function TeamsPage() {
         <div className="row"><h2>Assignments</h2>
           <button onClick={() => save('assignments', newAssignment(incident.id, op.id, asg.length + 1))}>+ Assignment</button>
           <Link to={`/i/${incident.id}/forms/204`}>Edit full ICS 204s</Link></div>
-        <table className="grid compact"><thead><tr><th>#</th><th>Segment</th><th>Team</th><th>Status</th><th>Debrief</th></tr></thead>
+        <div className="table-wrap"><table className="grid compact"><thead><tr><th>#</th><th>Segment</th><th>Team</th><th>Status</th><th>Debrief</th></tr></thead>
           <tbody>{asg.sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true })).map((a) => {
             const team = teams.find((t) => t.id === a.teamId);
             return (
@@ -66,7 +66,7 @@ export function TeamsPage() {
               </tr>
             );
           })}</tbody>
-        </table>
+        </table></div>
         {debriefId && (() => { const a = asg.find((x) => x.id === debriefId)!; return a && (
           <div className="card inset"><h3>Debrief · assignment {a.number}</h3>
             <DebriefForm a={a} team={teams.find((t) => t.id === a.teamId)} by={op.org.plans?.name ?? ''} onDone={() => setDebriefId('')} /></div>

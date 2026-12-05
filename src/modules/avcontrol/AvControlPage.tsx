@@ -187,7 +187,7 @@ function Mission({ rec, op }: { rec: AvControlRec; op: OpPeriod }) {
             <Text label="Charges issued" value={rec.explosives.issued} onCommit={(v) => up({ explosives: { ...rec.explosives, issued: v } })} type="number" />
             <Text label="Charges returned to magazine" value={rec.explosives.returned} onCommit={(v) => up({ explosives: { ...rec.explosives, returned: v } })} type="number" />
           </div>
-          <table className="grid compact">
+          <div className="table-wrap"><table className="grid compact">
             <tbody>
               <tr><td>Issued</td><td className="num">{rec.explosives.issued || '—'}</td></tr>
               <tr><td>Used (fired and cleared misfires, from the shot log)</td><td className="num">{st.used}</td></tr>
@@ -195,7 +195,7 @@ function Mission({ rec, op }: { rec: AvControlRec; op: OpPeriod }) {
               <tr><td>Returned</td><td className="num">{rec.explosives.returned || '0'}</td></tr>
               <tr className={st.balance !== 0 && rec.explosives.issued ? 'warn' : ''}><td><b>Unaccounted</b></td><td className="num"><b>{rec.explosives.issued ? st.balance : '—'}</b></td></tr>
             </tbody>
-          </table>
+          </table></div>
         </section>
 
         <section className="card">
