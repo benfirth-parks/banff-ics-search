@@ -8,9 +8,9 @@
 //   inc/<incidentId> -> { seq, recs: { "<table>/<id>": { t, d, s } } }
 //   locks/<incidentId> -> { "<form key>": Lock }
 // Every write is a compare-and-swap on the blob's etag, retried on conflict.
-import { getStore } from '@netlify/blobs';
 import type { Config } from '@netlify/functions';
 import { mergeRecords, type Rec } from '../../src/lib/merge.ts';
+import { codeEntry, purgeIfExpired, resolve, store } from '../shared/store.mts';
 
 type Entry = { t: string; d: Rec; s: number };
 type IncDoc = { seq: number; recs: Record<string, Entry> };
@@ -20,7 +20,6 @@ type Locks = Record<string, Lock>;
 const LEASE_MS = 45_000;
 const PULL_BYTES = 3_500_000;
 
-const store = () => getStore({ name: 'ics-sync', consistency: 'strong' });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const norm = (c: unknown) => String(c ?? '').trim().toUpperCase();
 
@@ -39,10 +38,7 @@ async function update<T>(key: string, empty: T, fn: (cur: T) => T | null): Promi
   throw new Error('busy, try again');
 }
 
-async function resolve(code: string): Promise<string | null> {
-  const m = (await store().get(`code/${code}`, { type: 'json' })) as { incidentId: string } | null;
-  return m?.incidentId ?? null;
-}
+const GONE = () => json({ error: 'This incident was closed more than 14 days ago and has been deleted' }, 410);
 
 const activeLocks = (l: Locks | null) => {
   const now = Date.now(); const out: Locks = {};
@@ -65,6 +61,7 @@ export default async (req: Request) => {
 
       case 'push': {
         const incidentId = String(b.incidentId ?? '');
+        if ((await codeEntry(code))?.purged) return GONE();
         let owner = await resolve(code);
         if (!owner && incidentId) {
           // First push of a new incident registers its code.
@@ -73,6 +70,7 @@ export default async (req: Request) => {
         }
         if (!owner || owner !== incidentId) return json({ error: 'That code belongs to another incident' }, 409);
         const rows = (b.rows ?? []) as { tbl: string; data: Rec }[];
+        if (await purgeIfExpired(owner)) return GONE();
         const doc = await update<IncDoc>(`inc/${owner}`, { seq: 0, recs: {} }, (cur) => {
           const seq = cur.seq + 1;
           for (const r of rows) {
@@ -88,6 +86,7 @@ export default async (req: Request) => {
       }
 
       case 'pull': {
+        if ((await codeEntry(code))?.purged) return GONE();
         const id = await resolve(code);
         if (!id) return json({ rows: [], cursor: 0, more: false, locks: {} });
         const since = Number(b.since ?? 0);
@@ -95,6 +94,7 @@ export default async (req: Request) => {
           s.get(`inc/${id}`, { type: 'json' }) as Promise<IncDoc | null>,
           s.get(`locks/${id}`, { type: 'json' }) as Promise<Locks | null>,
         ]);
+        if (await purgeIfExpired(id, doc as never)) return GONE();
         const all = Object.values(doc?.recs ?? {}).filter((e) => e.s > since).sort((x, y) => x.s - y.s);
         const rows: { tbl: string; data: Rec }[] = [];
         let bytes = 0, cursor = since, more = false;

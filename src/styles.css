@@ -294,6 +294,8 @@ body.pdf-mode .iap-page input:not([type=checkbox]):not([type=radio]), body.pdf-m
 body.pdf-mode .iap-page .table-wrap, body.pdf-mode .iap-page * { overflow: visible !important; max-height: none !important; }
 body.pdf-mode .iap-page textarea { overflow: hidden; field-sizing: content; }
 body.pdf-mode .cover { padding: 40px; text-align: center; }
+body.pdf-mode .pdf-val { white-space: normal; overflow-wrap: anywhere; word-break: break-word; min-height: 1.2em; }
+body.pdf-mode .pdf-val.multi { white-space: pre-wrap; }
 
 /* ICS 207 drag to rearrange */
 .org-node[draggable="true"] { cursor: grab; user-select: none; }

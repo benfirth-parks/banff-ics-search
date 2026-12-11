@@ -3,10 +3,12 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useIncident, useOp } from '../lib/hooks';
 import { FORMS, formLabel } from '../forms';
-import { db } from '../db/db';
+import { db, live, patch, softDelete } from '../db/db';
+import { MAX_BYTES } from '../lib/files';
 import type { Attachment } from '../db/types';
 import { addAttachment, buildIapPdf, downloadBlob, finalizeIap, iapTitle, unlockIap } from '../lib/iap';
 import { fmt } from '../components/ui';
+import { useIncidentSync } from './IncidentLayout';
 
 const KINDS: { value: Attachment['kind']; label: string }[] = [
   { value: 'map', label: 'Map (CalTopo PDF or image)' }, { value: 'photo', label: 'Photo' },
@@ -19,8 +21,9 @@ export function PrintIap() {
   const [q] = useSearchParams();
   const incident = useIncident(incidentId);
   const { op, update } = useOp(incident, q.get('op') ?? undefined);
-  const atts = useLiveQuery(() => (op ? db.attachments.where('opPeriodId').equals(op.id).sortBy('addedAt') : []), [op?.id]) ?? [];
-  const urls = useMemo(() => new Map(atts.map((a) => [a.id, URL.createObjectURL(a.data)])), [atts]);
+  useIncidentSync(incident);
+  const atts = live(useLiveQuery(() => (op ? db.attachments.where('opPeriodId').equals(op.id).sortBy('addedAt') : []), [op?.id]));
+  const urls = useMemo(() => new Map(atts.filter((a) => a.data).map((a) => [a.id, URL.createObjectURL(a.data!)])), [atts]);
   useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)), [urls]);
   const root = useRef<HTMLDivElement>(null);
   const [kind, setKind] = useState<Attachment['kind']>('map');
@@ -31,9 +34,9 @@ export function PrintIap() {
   if (!incident || !op) return <div className="pad">Loading…</div>;
   const forms = FORMS.filter((f) => f.iap && op.iapComponents.includes(f.num));
   const locked = !!op.finalizedAt;
-  const cover = atts.find((a) => a.kind === 'cover');
-  const pdfMaps = atts.filter((a) => a.kind !== 'cover' && a.mime === 'application/pdf');
-  const images = atts.filter((a) => a.kind !== 'cover' && a.mime.startsWith('image/'));
+  const cover = atts.find((a) => a.kind === 'cover' && a.data);
+  const pdfMaps = atts.filter((a) => a.kind !== 'cover' && a.data && a.mime === 'application/pdf');
+  const images = atts.filter((a) => a.kind !== 'cover' && a.data && a.mime.startsWith('image/'));
   const fileName = `${iapTitle(op)}.pdf`;
   const ic = op.org.ic?.name ?? '';
 
@@ -85,9 +88,11 @@ export function PrintIap() {
             <div className="table-wrap"><table className="grid"><thead><tr><th>Type</th><th>File</th><th>Caption</th><th></th></tr></thead><tbody>
               {atts.map((a) => <tr key={a.id}>
                 <td>{KINDS.find((k) => k.value === a.kind)?.label.split(' (')[0]}</td>
-                <td><a href={urls.get(a.id)} target="_blank" rel="noreferrer">{a.name}</a></td>
-                <td><input disabled={locked} defaultValue={a.caption} onBlur={(e) => db.attachments.update(a.id, { caption: e.target.value })} /></td>
-                <td>{!locked && <button className="danger" onClick={() => db.attachments.delete(a.id)}>Remove</button>}</td>
+                <td>{a.data ? <a href={urls.get(a.id)} target="_blank" rel="noreferrer">{a.name}</a>
+                  : <>{a.name} <span className="muted small-print">{a.shared ? '(downloading…)' : (a.size ?? 0) > MAX_BYTES ? '(too large to share: only on the device that added it)' : '(waiting for the device that added it to sync)'}</span></>}
+                  {a.data && !a.shared && a.data.size > MAX_BYTES && <span className="muted small-print"> (over 5.5 MB: not shared with other devices)</span>}</td>
+                <td><input disabled={locked} defaultValue={a.caption} onBlur={(e) => patch<Attachment>('attachments', a.id, { caption: e.target.value })} /></td>
+                <td>{!locked && <button className="danger" onClick={() => softDelete('attachments', a.id)}>Remove</button>}</td>
               </tr>)}
             </tbody></table></div>
           )}

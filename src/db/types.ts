@@ -277,7 +277,8 @@ export type TableName =
   | 'subjects' | 'positionLog' | 'handovers' | 'resources' | 'searchMaps'
   | 'avControl'
   | 'patients' | 'rescueLog'
-  | 'avySites' | 'avyParties' | 'avyAreas';
+  | 'avySites' | 'avyParties' | 'avyAreas'
+  | 'attachments';
 
 export const SYNC_TABLES: TableName[] = [
   'incidents', 'opPeriods', 'teams', 'assignments', 'checkIns', 'clues',
@@ -285,6 +286,7 @@ export const SYNC_TABLES: TableName[] = [
   'avControl',
   'patients', 'rescueLog',
   'avySites', 'avyParties', 'avyAreas',
+  'attachments',
 ];
 
 // Local-only reference data (editable on each device; seeded with samples).
@@ -294,8 +296,17 @@ export interface RadioChannel { id: string; channel: string; name: string; rxFre
 export interface AircraftCompany { id: string; name: string; base: string; phone: string; aircraft: string; capabilities: string }
 
 /** Map, photo, sketch or cover photo attached to one op period's IAP. Kept on this device only (not synced). */
-export interface Attachment {
-  id: string; incidentId: string; opPeriodId: string;
+export interface Attachment extends BaseRecord {
+  opPeriodId: string;
   kind: 'map' | 'photo' | 'sketch' | 'cover';
-  name: string; mime: string; data: Blob; caption: string; addedAt: string;
+  name: string; mime: string; caption: string; addedAt: string;
+  /** The file itself. Device only: it travels separately (see lib/files.ts). */
+  data?: Blob;
+  /** Id of the shared file. Copies carried into the next op period keep the same file. */
+  fileId: string;
+  size?: number;
+  /** The file is on the server, so other devices can fetch it. */
+  shared?: boolean;
+  /** Device only: 1 once this device has uploaded or downloaded the file. */
+  uploaded?: 0 | 1;
 }

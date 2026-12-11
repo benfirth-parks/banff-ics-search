@@ -6,6 +6,7 @@ import type { Table } from 'dexie';
 import { db } from '../db/db';
 import { SYNC_TABLES, type BaseRecord, type TableName } from '../db/types';
 import { mergeRecords, type Rec } from './merge';
+import { downloadMissing, uploadPending } from './files';
 
 const API = '/api/sync';
 export const syncEnabled = true;
@@ -52,11 +53,17 @@ async function doSync(incidentId: string, code: string) {
   if (!navigator.onLine) { emit({ status: 'offline', pending: await countPending(incidentId) }); return; }
   emit({ status: 'syncing' });
   try {
+    // Files first, so a record never reaches others before its file does.
+    await uploadPending(incidentId, code);
     // Push, in chunks that stay well under the function's 6 MB body limit.
     const rows: { tbl: TableName; data: BaseRecord }[] = [];
     for (const t of SYNC_TABLES) {
       const dirty = await tbl(t).where('dirty').equals(1).filter((r) => r.incidentId === incidentId || r.id === incidentId).toArray();
-      for (const r of dirty) { const { dirty: _d, ...data } = r; rows.push({ tbl: t, data: data as BaseRecord }); }
+      for (const r of dirty) {
+        // Device-only fields (an attachment's bytes) never go in the record.
+        const { dirty: _d, data: _b, uploaded: _u, ...data } = r as BaseRecord & { data?: unknown; uploaded?: unknown };
+        rows.push({ tbl: t, data: data as BaseRecord });
+      }
     }
     let chunk: typeof rows = []; let bytes = 0;
     const flush = async () => {
@@ -84,14 +91,16 @@ async function doSync(incidentId: string, code: string) {
       for (const row of r.rows) {
         if (!SYNC_TABLES.includes(row.tbl)) continue;
         const local = await tbl(row.tbl).get(row.data.id);
+        const keep = row.tbl === 'attachments' && local ? { data: (local as { data?: Blob }).data, uploaded: (local as { uploaded?: 0 | 1 }).uploaded } : {};
         if (local?.dirty) await tbl(row.tbl).put({ ...(mergeRecords(local as unknown as Rec, row.data as unknown as Rec) as unknown as BaseRecord), dirty: 1 });
-        else await tbl(row.tbl).put({ ...row.data, dirty: 0 });
+        else await tbl(row.tbl).put({ ...row.data, ...keep, dirty: 0 } as BaseRecord);
       }
       since = r.cursor;
       await db.meta.put({ key: cursorKey, value: String(since) });
       emit({ locks: r.locks });
       if (!r.more) break;
     }
+    await downloadMissing(incidentId, code);
     emit({ status: 'synced', lastSync: new Date().toISOString(), pending: await countPending(incidentId), error: undefined });
   } catch (e) {
     emit({ status: 'error', error: (e as Error).message, pending: await countPending(incidentId) });

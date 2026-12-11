@@ -78,6 +78,12 @@ Devices push their changes and pull others' every 10 seconds while online.
 Conflicts merge per field (newest edit wins), so two people editing different
 forms of the same op period don't overwrite each other.
 
+IAP maps, photos and cover photos sync too: the file is uploaded once to
+`/api/file` and fetched by the other devices (files over 5.5 MB stay on the
+device that added them). A daily function (`netlify/functions/purge.mts`)
+deletes the shared copy of incidents closed more than 14 days ago, matching the
+on-device delete; their code then refuses further uploads.
+
 **Form locks.** Clicking into an ICS form takes a 45-second lease, renewed every
 15 s while the form is open. Others see the form read-only with the editor's
 name. It's released on switching form or op period, leaving the page, hiding
