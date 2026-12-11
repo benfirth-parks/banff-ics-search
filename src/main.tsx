@@ -1,3 +1,4 @@
+import { purgeExpiredIncidents } from './lib/iap';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
@@ -14,4 +15,5 @@ const updateSW = registerSW({
 });
 
 void seedReferenceData();
+void purgeExpiredIncidents();
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

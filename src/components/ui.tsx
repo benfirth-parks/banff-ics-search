@@ -106,7 +106,7 @@ export function FormFrame(props: { num: string; title: string; incidentName: str
   return (
     <section className="form-sheet">
       <header className="form-head">
-        <div className="form-num">ICS {props.num}</div>
+        <div className="form-num">{/^\d/.test(props.num) ? `ICS ${props.num}` : props.num}</div>
         <div className="form-title">{props.title}</div>
         <div className="form-meta"><div><b>Incident:</b> {props.incidentName}</div><div><b>Operational period:</b> {props.opLabel}</div></div>
       </header>

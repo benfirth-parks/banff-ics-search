@@ -2,7 +2,9 @@ import { FormFrame, Box, Text, Check, StringList, fmt } from '../components/ui';
 import { usePickList, opLabel } from '../lib/hooks';
 import type { FormProps } from './common';
 
-const COMPONENTS = ['202', '203', '204', '205', '205A', '206', '207', '208', 'Map/chart', 'Weather forecast', 'Subject profile'];
+const COMPONENTS = ['SIT', '202', '203', '204', '205', '205A', '206', '207', '208', '220', 'Map/chart', 'Photos / sketches', 'Weather forecast', 'Subject profile'];
+const LABELS: Record<string, string> = { SIT: 'Situation Status' };
+const PRIORITIES = ['Life safety', 'Incident stabilization', 'Property / environment conservation'];
 
 export function Ics202({ incident, op, update }: FormProps) {
   const picks = usePickList('objectives');
@@ -13,7 +15,15 @@ export function Ics202({ incident, op, update }: FormProps) {
         <Text label="Approved by (Incident Commander)" value={op.approvedBy} onCommit={(v) => update({ approvedBy: v })} />
       </div>}>
       <Box n="2" title="Operational period"><div className="ro">{fmt(op.start)} to {fmt(op.end)}</div></Box>
-      <Box n="3" title="Objectives"><StringList numbered items={op.objectives} picks={picks} onChange={(objectives) => update({ objectives })} addLabel="Objective" /></Box>
+      <Box title="Incident priorities">
+        <div className="chips">{PRIORITIES.map((p) => (
+          <Check key={p} label={p} value={(op.priorities ?? []).includes(p)}
+            onChange={(on) => update({ priorities: on ? [...(op.priorities ?? []), p] : (op.priorities ?? []).filter((x) => x !== p) })} />
+        ))}</div>
+      </Box>
+      <Box n="3" title="Objectives">
+        <p className="muted no-print">Write SMART objectives: Specific, Measurable, Action oriented, Realistic, Time sensitive. Search objectives usually fall under Investigation, Containment or Search.</p>
+        <StringList numbered items={op.objectives} picks={picks} onChange={(objectives) => update({ objectives })} addLabel="Objective" /></Box>
       <Box n="4" title="Operational period command emphasis"><Text multiline value={op.commandEmphasis} onCommit={(v) => update({ commandEmphasis: v })} /></Box>
       <Box title="General situational awareness"><Text multiline value={op.situationalAwareness} onCommit={(v) => update({ situationalAwareness: v })} /></Box>
       <Box title="Weather"><Text multiline rows={2} value={op.weather} onCommit={(v) => update({ weather: v })} /></Box>
@@ -23,7 +33,7 @@ export function Ics202({ incident, op, update }: FormProps) {
       </Box>
       <Box n="6" title="Incident Action Plan (attached components)">
         <div className="chips">{COMPONENTS.map((c) => (
-          <Check key={c} label={c} value={op.iapComponents.includes(c)}
+          <Check key={c} label={LABELS[c] ?? c} value={op.iapComponents.includes(c)}
             onChange={(on) => update({ iapComponents: on ? [...op.iapComponents, c] : op.iapComponents.filter((x) => x !== c) })} />
         ))}</div>
       </Box>

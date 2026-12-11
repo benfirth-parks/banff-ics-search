@@ -6,6 +6,7 @@ import { positionTitle } from '../data/positions';
 import { RescueOverviewCard } from '../modules/rescue/OverviewCard';
 import { AvyOverviewCard } from '../avalanche/AvyOverviewCard';
 import { AvControlSummary } from '../modules/avcontrol/AvControlSummary';
+import { closeIncident, RETENTION_DAYS } from '../lib/iap';
 
 export function Overview() {
   const { incident, op } = useCtx();
@@ -57,6 +58,13 @@ export function Overview() {
           <ul className="feed">{handovers.map((h) => <li key={h.id}><b>{fmtTime(h.time)}</b> {positionTitle(h.positionKey, op.org)}: {h.outgoing} → {h.incoming}</li>)}</ul>}
         </section>
       </div>
+      <section className="card">
+        <h3>IAP and close-out</h3>
+        <p>Op period {op.number} IAP: {op.finalizedAt ? `approved by ${op.finalizedBy}, ${fmt(op.finalizedAt)}` : 'draft'}. <Link to={`/i/${incident.id}/print?op=${op.id}`} target="_blank">Attach maps, approve and download the PDF</Link></p>
+        {!incident.closedAt && <button className="danger" onClick={() => {
+          if (confirm(`Close this incident? All of its data is deleted from every device ${RETENTION_DAYS} days after closing. Download the IAP PDFs first.`)) void closeIncident(incident);
+        }}>Close incident</button>}
+      </section>
     </div>
   );
 }

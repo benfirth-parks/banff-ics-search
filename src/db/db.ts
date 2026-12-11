@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import type {
   Incident, OpPeriod, Team, Assignment, CheckIn, Clue, Subject, PositionLog, Handover,
-  ResourceRow, SearchMapRec, PickList, StaffMember, RadioChannel, AircraftCompany, TableName, BaseRecord,
+  ResourceRow, SearchMapRec, Attachment, PickList, StaffMember, RadioChannel, AircraftCompany, TableName, BaseRecord,
 } from './types';
 import type { Hospital } from './types';
 import type { Patient, RescueLogEntry } from '../modules/rescue/types';
@@ -34,6 +34,7 @@ class IcsDb extends Dexie {
   avySites!: Table<AvySite, string>;
   avyParties!: Table<AvyParty, string>;
   avyAreas!: Table<AvyArea, string>;
+  attachments!: Table<Attachment, string>;
 
   constructor() {
     super('banff-ics-search');
@@ -63,6 +64,8 @@ class IcsDb extends Dexie {
     this.version(4).stores({ patients: synced, rescueLog: synced + ', opPeriodId' });
     // Large avalanche module (version 4 is the large rescue module).
     this.version(5).stores({ avySites: synced, avyParties: synced, avyAreas: synced });
+    // IAP maps, photos and sketches (device only).
+    this.version(6).stores({ attachments: 'id, incidentId, opPeriodId' });
   }
 }
 

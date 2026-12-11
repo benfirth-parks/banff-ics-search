@@ -276,3 +276,21 @@ table.grid td textarea { field-sizing: content; }
   input[type=checkbox], input[type=radio] { width: 20px; height: 20px; }
   table.grid td input, table.grid td select { min-height: 40px; }
 }
+
+/* IAP page: approval, attachments, PDF capture */
+.iap-tools .card { margin-top: 12px; }
+.iap-approval { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.iap-approval.ok { border-color: var(--ok); background: #f1f7f1; }
+.cover-photo { max-width: 100%; max-height: 420px; margin: 16px auto; display: block; }
+.iap-image img { max-width: 100%; display: block; margin: 0 auto; }
+fieldset.lock { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.lock:disabled input, fieldset.lock:disabled textarea, fieldset.lock:disabled select { color: inherit; opacity: 1; background: transparent; }
+.locked-note { border-color: var(--ok); background: #f1f7f1; }
+.closed-strip { background: #fff3cd; color: #5c4400; padding: 6px 12px; font-size: 0.9rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+@media print { .closed-strip { display: none; } .cover-photo { max-height: 300px; } }
+body.pdf-mode .print-iap .iap-page { width: 1000px; max-width: none; box-shadow: none; border: 1px solid #000; margin: 0; }
+body.pdf-mode .iap-page .no-print { display: none !important; }
+body.pdf-mode .iap-page input:not([type=checkbox]):not([type=radio]), body.pdf-mode .iap-page textarea, body.pdf-mode .iap-page select { border: none !important; padding: 0 !important; background: none !important; resize: none; appearance: none; }
+body.pdf-mode .iap-page .table-wrap, body.pdf-mode .iap-page * { overflow: visible !important; max-height: none !important; }
+body.pdf-mode .iap-page textarea { overflow: hidden; field-sizing: content; }
+body.pdf-mode .cover { padding: 40px; text-align: center; }

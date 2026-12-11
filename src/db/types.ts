@@ -26,6 +26,8 @@ export interface Incident extends BaseRecord {
   situationSummary: string;
   mapNotes: string;
   exercise?: boolean;
+  /** Set when the incident is closed; all its data is deleted from devices 14 days later. */
+  closedAt?: string;
   /** Large rescue mission module (type 'large-rescue'). */
   rescue?: import('../modules/rescue/types').RescueMission;
 }
@@ -54,6 +56,16 @@ export interface CommsRow {
   txTone: string;
   mode: string;
   remarks: string;
+}
+
+export interface SitStat { summary: string; actions: string; evidence: string; forecast: string; contacts: string; photos: string }
+export interface AirPerson { role: string; name: string; phone: string }
+export interface AirFreq { func: string; am: string; fm: string }
+export interface AirCraftRow { reg: string; model: string; base: string; start: string; remarks: string }
+export interface AirOps {
+  remarks: string; medevac: string; sunrise: string; sunset: string;
+  notamRadius: string; notamAltitude: string; notamLat: string; notamLon: string;
+  personnel: AirPerson[]; frequencies: AirFreq[]; fixedWing: AirCraftRow[]; helicopters: AirCraftRow[];
 }
 
 export interface AidStation { name: string; location: string; contact: string; paramedics: boolean }
@@ -94,6 +106,15 @@ export interface OpPeriod extends BaseRecord {
   // ICS 208
   safetyMessage: string;
   safetyPlan: string;
+  /** ICS 202 incident priorities ticked (Life safety, Incident stabilization, Property / environment conservation). */
+  priorities?: string[];
+  /** IC approval: once set, this period's IAP is locked. */
+  finalizedAt?: string;
+  finalizedBy?: string;
+  /** Parks Situation Status sheet (first page of the IAP). */
+  sitStat?: SitStat;
+  /** ICS 220 Air Operations Summary. */
+  air?: AirOps;
   /** Large rescue mission module: per-period technical, aviation, medical and safety plan. */
   rescue?: import('../modules/rescue/types').RescuePeriod;
 }
@@ -262,5 +283,12 @@ export const SYNC_TABLES: TableName[] = [
 // Local-only reference data (editable on each device; seeded with samples).
 export interface PickList { id: string; items: string[] }
 export interface StaffMember { id: string; name: string; callSign: string; agency: string; quals: string[]; phone: string }
-export interface RadioChannel { id: string; channel: string; name: string; rxFreq: string; txFreq: string; tone: string; mode: string; func: string }
+export interface RadioChannel { id: string; channel: string; name: string; rxFreq: string; txFreq: string; tone: string; mode: string; func: string; system?: string; assignment?: string; remarks?: string }
 export interface AircraftCompany { id: string; name: string; base: string; phone: string; aircraft: string; capabilities: string }
+
+/** Map, photo, sketch or cover photo attached to one op period's IAP. Kept on this device only (not synced). */
+export interface Attachment {
+  id: string; incidentId: string; opPeriodId: string;
+  kind: 'map' | 'photo' | 'sketch' | 'cover';
+  name: string; mime: string; data: Blob; caption: string; addedAt: string;
+}
