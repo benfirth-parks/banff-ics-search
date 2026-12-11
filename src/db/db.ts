@@ -76,15 +76,24 @@ export const nowIso = () => new Date().toISOString();
 
 /** Save a synced record: stamps updatedAt and marks it dirty for the sync layer. */
 export async function save<T extends BaseRecord>(table: TableName, rec: T): Promise<T> {
-  const r = { ...rec, updatedAt: nowIso(), dirty: 1 as const };
+  const t = nowIso();
+  const fieldTs: Record<string, string> = {};
+  for (const k of Object.keys(rec)) if (k !== 'fieldTs' && k !== 'dirty') fieldTs[k] = t;
+  const r = { ...rec, updatedAt: t, dirty: 1 as const, fieldTs };
   await (db[table] as unknown as Table<T, string>).put(r);
   return r;
 }
 
 export async function patch<T extends BaseRecord>(table: TableName, id: string, changes: Partial<T>) {
-  await (db[table] as unknown as Table<T, string>).update(id, {
-    ...changes, updatedAt: nowIso(), dirty: 1,
-  } as never);
+  const t = nowIso();
+  const tbl = db[table] as unknown as Table<T, string>;
+  await db.transaction('rw', tbl, async () => {
+    const cur = await tbl.get(id);
+    if (!cur) return;
+    const fieldTs = { ...(cur.fieldTs ?? {}) };
+    for (const k of Object.keys(changes)) fieldTs[k] = t;
+    await tbl.update(id, { ...changes, updatedAt: t, dirty: 1, fieldTs } as never);
+  });
 }
 
 export async function softDelete(table: TableName, id: string) {

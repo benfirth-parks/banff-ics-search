@@ -1,75 +1,96 @@
-// Local-first sync. All edits land in IndexedDB first (works offline); when
-// Supabase is configured and the device is online, dirty rows are pushed and
-// remote changes pulled. Conflicts: last write (by updatedAt) wins per record.
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+// Local-first sync through the app's own Netlify function (/api/sync, backed
+// by Netlify Blobs). All edits land in IndexedDB first, so everything works
+// offline; whenever the device is online, changed rows are pushed and other
+// devices' changes pulled. Conflicts merge per field: the newest edit wins.
 import type { Table } from 'dexie';
 import { db } from '../db/db';
 import { SYNC_TABLES, type BaseRecord, type TableName } from '../db/types';
+import { mergeRecords, type Rec } from './merge';
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-export const syncEnabled = Boolean(url && key);
-const sb: SupabaseClient | null = syncEnabled ? createClient(url!, key!) : null;
+const API = '/api/sync';
+export const syncEnabled = true;
 
-export type SyncState = { status: 'local-only' | 'offline' | 'syncing' | 'synced' | 'error'; lastSync?: string; pending: number; error?: string };
-let state: SyncState = { status: syncEnabled ? 'offline' : 'local-only', pending: 0 };
+export type Lock = { device: string; name: string; since: string; until: number };
+export type SyncState = { status: 'local-only' | 'offline' | 'syncing' | 'synced' | 'error'; lastSync?: string; pending: number; error?: string; locks: Record<string, Lock> };
+let state: SyncState = { status: 'offline', pending: 0, locks: {} };
 const listeners = new Set<(s: SyncState) => void>();
 const emit = (s: Partial<SyncState>) => { state = { ...state, ...s }; listeners.forEach((l) => l(state)); };
 export const subscribeSync = (l: (s: SyncState) => void) => { listeners.add(l); l(state); return () => { listeners.delete(l); }; };
+export const getSyncState = () => state;
+export const setLocks = (locks: Record<string, Lock>) => emit({ locks });
+
+export async function api<T>(body: Record<string, unknown>): Promise<T> {
+  const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const ct = r.headers.get('content-type') ?? '';
+  if (!ct.includes('json')) throw new Error(`Sync server unavailable (${r.status})`);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error ?? `HTTP ${r.status}`);
+  return data as T;
+}
 
 const tbl = (t: TableName) => db[t] as unknown as Table<BaseRecord, string>;
 
 async function countPending(incidentId: string) {
   let n = 0;
-  for (const t of SYNC_TABLES) n += await tbl(t).where('dirty').equals(1).filter((r) => r.incidentId === incidentId).count();
+  for (const t of SYNC_TABLES) n += await tbl(t).where('dirty').equals(1).filter((r) => r.incidentId === incidentId || r.id === incidentId).count();
   return n;
 }
 
 /** Look up an incident by shared code on the server. Returns its id or null. */
 export async function joinRemote(code: string): Promise<string | null> {
-  if (!sb) return null;
-  const { data, error } = await sb.rpc('ics_join', { p_code: code });
-  if (error) throw error;
-  return (data as string | null) ?? null;
+  const r = await api<{ incidentId: string | null }>({ op: 'join', code });
+  return r.incidentId;
 }
 
-export async function syncNow(incidentId: string, code: string) {
-  if (!sb) { emit({ status: 'local-only', pending: await countPending(incidentId) }); return; }
+let running: Promise<void> | null = null;
+export function syncNow(incidentId: string, code: string): Promise<void> {
+  if (!running) running = doSync(incidentId, code).finally(() => { running = null; });
+  return running;
+}
+
+async function doSync(incidentId: string, code: string) {
   if (!navigator.onLine) { emit({ status: 'offline', pending: await countPending(incidentId) }); return; }
   emit({ status: 'syncing' });
   try {
-    // Push
+    // Push, in chunks that stay well under the function's 6 MB body limit.
     const rows: { tbl: TableName; data: BaseRecord }[] = [];
     for (const t of SYNC_TABLES) {
-      const dirty = await tbl(t).where('dirty').equals(1).filter((r) => r.incidentId === incidentId).toArray();
-      // incidents first so the server registers the code before other rows.
+      const dirty = await tbl(t).where('dirty').equals(1).filter((r) => r.incidentId === incidentId || r.id === incidentId).toArray();
       for (const r of dirty) { const { dirty: _d, ...data } = r; rows.push({ tbl: t, data: data as BaseRecord }); }
     }
-    for (let i = 0; i < rows.length; i += 200) {
-      const chunk = rows.slice(i, i + 200);
-      const { error } = await sb.rpc('ics_push', { p_code: code, p_rows: chunk });
-      if (error) throw error;
+    let chunk: typeof rows = []; let bytes = 0;
+    const flush = async () => {
+      if (!chunk.length) return;
+      await api({ op: 'push', code, incidentId, rows: chunk });
       for (const r of chunk) {
         // Clear dirty only if not edited again since we read it.
         const cur = await tbl(r.tbl).get(r.data.id);
         if (cur && cur.updatedAt === r.data.updatedAt) await tbl(r.tbl).update(r.data.id, { dirty: 0 } as never);
       }
+      chunk = []; bytes = 0;
+    };
+    for (const r of rows) {
+      const n = JSON.stringify(r).length;
+      if (bytes + n > 2_000_000) await flush();
+      chunk.push(r); bytes += n;
     }
+    await flush();
+
     // Pull
-    const cursorKey = `cursor:${incidentId}`;
-    let since = (await db.meta.get(cursorKey))?.value ?? null;
+    const cursorKey = `cursor2:${incidentId}`;
+    let since = Number((await db.meta.get(cursorKey))?.value ?? 0);
     for (;;) {
-      const { data, error } = await sb.rpc('ics_pull', { p_code: code, p_since: since });
-      if (error) throw error;
-      const list = (data ?? []) as { tbl: TableName; data: BaseRecord; server_ts: string }[];
-      for (const r of list) {
-        if (!SYNC_TABLES.includes(r.tbl)) continue;
-        const local = await tbl(r.tbl).get(r.data.id);
-        if (local?.dirty && local.updatedAt > r.data.updatedAt) continue;
-        await tbl(r.tbl).put({ ...r.data, dirty: 0 });
+      const r = await api<{ rows: { tbl: TableName; data: BaseRecord }[]; cursor: number; more: boolean; locks: Record<string, Lock> }>({ op: 'pull', code, since });
+      for (const row of r.rows) {
+        if (!SYNC_TABLES.includes(row.tbl)) continue;
+        const local = await tbl(row.tbl).get(row.data.id);
+        if (local?.dirty) await tbl(row.tbl).put({ ...(mergeRecords(local as unknown as Rec, row.data as unknown as Rec) as unknown as BaseRecord), dirty: 1 });
+        else await tbl(row.tbl).put({ ...row.data, dirty: 0 });
       }
-      if (list.length) { since = list[list.length - 1].server_ts; await db.meta.put({ key: cursorKey, value: since }); }
-      if (list.length < 2000) break;
+      since = r.cursor;
+      await db.meta.put({ key: cursorKey, value: String(since) });
+      emit({ locks: r.locks });
+      if (!r.more) break;
     }
     emit({ status: 'synced', lastSync: new Date().toISOString(), pending: await countPending(incidentId), error: undefined });
   } catch (e) {
@@ -78,16 +99,18 @@ export async function syncNow(incidentId: string, code: string) {
 }
 
 let timer: number | undefined;
+let runFn: (() => void) | undefined;
 export function startSync(incidentId: string, code: string) {
   stopSync();
-  const run = () => void syncNow(incidentId, code);
-  run();
-  timer = window.setInterval(run, 15_000);
-  window.addEventListener('online', run);
-  (startSync as { run?: () => void }).run = run;
+  runFn = () => void syncNow(incidentId, code);
+  runFn();
+  timer = window.setInterval(runFn, 10_000);
+  window.addEventListener('online', runFn);
 }
 export function stopSync() {
   if (timer) window.clearInterval(timer);
-  const run = (startSync as { run?: () => void }).run;
-  if (run) window.removeEventListener('online', run);
+  if (runFn) window.removeEventListener('online', runFn);
+  runFn = undefined;
 }
+/** Sync right away (e.g. after a lock changes hands), if an incident is open. */
+export const kickSync = () => runFn?.();

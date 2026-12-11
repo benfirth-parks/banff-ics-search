@@ -71,14 +71,20 @@ top bar. Others join with that code as Command post or Field team.
 
 ## Sync
 Data is stored on the device first (IndexedDB), so everything works offline.
-Multi-device sync uses Supabase:
-1. Create a free Supabase project.
-2. Run [supabase/schema.sql](supabase/schema.sql) in its SQL editor.
-3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project settings →
-   API) as Netlify environment variables, then redeploy.
+Devices share an incident through the app's own Netlify function
+(`netlify/functions/sync.mts`, path `/api/sync`) which stores records in Netlify
+Blobs, keyed by the incident code. Nothing to set up: it works on any deploy.
+Devices push their changes and pull others' every 10 seconds while online.
+Conflicts merge per field (newest edit wins), so two people editing different
+forms of the same op period don't overwrite each other.
 
-Without those variables the app runs in local-only mode on one device.
-Conflicts resolve per record, last edit wins.
+**Form locks.** Clicking into an ICS form takes a 45-second lease, renewed every
+15 s while the form is open. Others see the form read-only with the editor's
+name. It's released on switching form or op period, leaving the page, hiding
+the app, or 5 minutes without typing; a dead phone's lease lapses on its own.
+"Take over" forces it. Offline devices can't lock: they edit with a warning and
+merge on reconnect. `npm run dev` has no function, so it runs local-only; use
+`netlify dev` to test sync locally.
 
 ## Develop
 ```
@@ -86,7 +92,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # type-check + production build in dist/
 ```
-Stack: Vite, React, TypeScript, Dexie (IndexedDB), vite-plugin-pwa, Supabase.
+Stack: Vite, React, TypeScript, Dexie (IndexedDB), vite-plugin-pwa, Netlify Functions + Blobs.
 Incident types are modelled (`Incident.type`) so non-missing-person incidents
 can be added later; the app can be wrapped natively (e.g. Capacitor) later.
 
