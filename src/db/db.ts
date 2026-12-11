@@ -66,6 +66,11 @@ class IcsDb extends Dexie {
     this.version(5).stores({ avySites: synced, avyParties: synced, avyAreas: synced });
     // IAP maps, photos and sketches (device only).
     this.version(6).stores({ attachments: 'id, incidentId, opPeriodId' });
+    // Attachments now sync between devices (metadata as a record, file separately).
+    this.version(7).stores({ attachments: synced + ', opPeriodId' }).upgrade((tx) =>
+      tx.table('attachments').toCollection().modify((a) => {
+        a.updatedAt ??= a.addedAt; a.fileId ??= a.id; a.dirty = 1; a.uploaded = 0; a.size ??= a.data?.size;
+      }));
   }
 }
 
