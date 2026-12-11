@@ -5,6 +5,8 @@ import { useTable } from '../../lib/hooks';
 import { patch, nowIso } from '../../db/db';
 import type { OpPeriod } from '../../db/types';
 import { Text, Select, Check, fmtTime } from '../../components/ui';
+import { AtlasDatalists, AtlasHint } from '../../components/Atlas';
+import { ATLAS_PATHS, ATLAS_REGIONS } from '../../data/avalancheAtlas';
 import {
   type AvControlRec, type Closure, type Target, type ClosureStatus, type ShotStatus,
   HAZARD, METHODS, TRIGGER, RESULTS, SIZES, RUNOUTS, CLOSURE_KINDS, GO_NO_GO,
@@ -64,8 +66,18 @@ function Mission({ rec, op }: { rec: AvControlRec; op: OpPeriod }) {
     if (s === 'misfire-cleared') await logAction(op, `Misfire on ${label} cleared.`);
   };
 
+  const [atlasRegion, setAtlasRegion] = useState('');
+  const addRegion = () => {
+    if (!atlasRegion) return;
+    const have = new Set(rec.targets.map((x) => x.path.trim().toLowerCase()));
+    const add = ATLAS_PATHS.filter((p) => p.region === atlasRegion && !have.has(p.name.toLowerCase())).map((p) => ({ ...blankTarget(), path: p.name }));
+    if (add.length) up({ targets: [...rec.targets, ...add] });
+    setAtlasRegion('');
+  };
+
   return (
     <div className="avc">
+      <AtlasDatalists />
       <section className={'card avc-status ' + (st.misfires ? 'alarm' : st.phase === 'Reopened' ? 'ok' : '')}>
         <div className="stats">
           <div className="stat"><b>{st.phase}</b><span>Mission status</span></div>
@@ -120,7 +132,7 @@ function Mission({ rec, op }: { rec: AvControlRec; op: OpPeriod }) {
             <thead><tr><th>Location</th><th>Type</th><th>Guard / team</th><th>Call sign</th><th>Status</th><th>Closed</th><th>Swept</th><th>Reopened</th><th>Notes</th><th className="no-print" /></tr></thead>
             <tbody>{rec.closures.map((c) => (
               <tr key={c.id} className={c.status === 'planned' ? '' : c.status === 'reopened' ? 'avc-done' : 'avc-live'}>
-                <td><Text value={c.location} onCommit={(v) => setClosure(c.id, { location: v })} /></td>
+                <td><Text value={c.location} list="atlas-gates" onCommit={(v) => setClosure(c.id, { location: v })} /></td>
                 <td><Select value={c.kind} options={CLOSURE_KINDS} onChange={(v) => setClosure(c.id, { kind: v })} /></td>
                 <td><Text value={c.guard} onCommit={(v) => setClosure(c.id, { guard: v })} /></td>
                 <td><Text value={c.callSign} onCommit={(v) => setClosure(c.id, { callSign: v })} /></td>
@@ -146,7 +158,7 @@ function Mission({ rec, op }: { rec: AvControlRec; op: OpPeriod }) {
             <thead><tr><th>Path</th><th>Target</th><th>Method</th><th>Charges</th><th>Charge size</th><th>Shot</th><th>Time</th><th>Result</th><th>Size</th><th>Runout</th><th>Depth on road (m)</th><th>Notes</th><th className="no-print" /></tr></thead>
             <tbody>{rec.targets.map((t) => (
               <tr key={t.id} className={t.status === 'misfire' ? 'avc-misfire' : t.status === 'planned' ? '' : 'avc-done'}>
-                <td><Text value={t.path} onCommit={(v) => setTarget(t.id, { path: v })} /></td>
+                <td><Text value={t.path} list="atlas-paths" placeholder="Atlas path" onCommit={(v) => setTarget(t.id, { path: v })} /><AtlasHint name={t.path} /></td>
                 <td><Text value={t.target} onCommit={(v) => setTarget(t.id, { target: v })} /></td>
                 <td><Select value={t.method} options={METHODS} onChange={(v) => setTarget(t.id, { method: v })} /></td>
                 <td className="num"><Text value={t.charges} onCommit={(v) => setTarget(t.id, { charges: v })} /></td>
@@ -173,7 +185,11 @@ function Mission({ rec, op }: { rec: AvControlRec; op: OpPeriod }) {
               </tr>
             ))}</tbody>
           </table>
-          <button className="small no-print" onClick={() => up({ targets: [...rec.targets, blankTarget()] })}>+ Add target</button>
+          <div className="row no-print">
+            <button className="small" onClick={() => up({ targets: [...rec.targets, blankTarget()] })}>+ Add target</button>
+            <Select value={atlasRegion} blank="Add all atlas paths for…" options={ATLAS_REGIONS} onChange={setAtlasRegion} />
+            <button className="small" disabled={!atlasRegion} onClick={addRegion}>Add paths</button>
+          </div>
         </div>
         <p className="muted small-print">Size is the Canadian size (1 to 5). The trigger code beside it (Xh, Xe, Xl, Xr, Xc) comes from the method, for the avalanche observation record.</p>
       </section>
