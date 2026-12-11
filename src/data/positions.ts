@@ -45,11 +45,13 @@ export function orgPositions(org: Org = {}): Position[] {
     key, title: v.title || 'Added position', section: v.section && SECTIONS.includes(v.section) ? v.section : 'Operations',
     parent: v.reportsTo || SECTION_CHIEF[v.section ?? 'Operations'] || 'ic',
   }));
-  return [...POSITIONS, ...extra];
+  // Standard positions can be relabelled and moved on the 207 (title / reportsTo on their slot).
+  const std = POSITIONS.map((p) => ({ ...p, title: org[p.key]?.title || p.title, parent: p.parent && (org[p.key]?.reportsTo || p.parent) }));
+  return [...std, ...extra];
 }
 
 export const positionTitle = (key: string, org?: Org) =>
-  POSITIONS.find((p) => p.key === key)?.title ?? (org?.[key]?.title || (isCustom(key) ? 'Added position' : key));
+  org?.[key]?.title || POSITIONS.find((p) => p.key === key)?.title || (isCustom(key) ? 'Added position' : key);
 
 /** Default position a strike team reports to. */
 export const defaultTeamLead = (org: Org) => (org['ground-branch']?.name ? 'ground-branch' : 'ops');

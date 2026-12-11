@@ -10,9 +10,11 @@ import { Ics207 } from './Ics207';
 import { Ics208 } from './Ics208';
 import { Ics220 } from './Ics220';
 import { SitStat } from './SitStat';
+import { Ppost } from './Ppost';
 
 export const FORMS: { num: string; title: string; Component: ComponentType<FormProps>; iap: boolean; tab?: string }[] = [
   { num: '201', title: 'Incident Briefing', Component: Ics201, iap: false },
+  { num: 'PLAN', title: 'Guided planning (PPOST)', Component: Ppost, iap: false, tab: 'Plan (PPOST)' },
   { num: 'SIT', title: 'Situation Status', Component: SitStat, iap: true, tab: 'Sit Stat' },
   { num: '202', title: 'Incident Objectives', Component: Ics202, iap: true },
   { num: '203', title: 'Organization Assignment List', Component: Ics203, iap: true },

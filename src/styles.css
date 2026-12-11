@@ -294,3 +294,15 @@ body.pdf-mode .iap-page input:not([type=checkbox]):not([type=radio]), body.pdf-m
 body.pdf-mode .iap-page .table-wrap, body.pdf-mode .iap-page * { overflow: visible !important; max-height: none !important; }
 body.pdf-mode .iap-page textarea { overflow: hidden; field-sizing: content; }
 body.pdf-mode .cover { padding: 40px; text-align: center; }
+
+/* ICS 207 drag to rearrange */
+.org-node[draggable="true"] { cursor: grab; user-select: none; }
+.org-node.picked { outline: 3px solid var(--accent, #ff5a1f); opacity: 0.7; }
+.org-node.target { outline: 1px dashed #888; }
+.org-node.drop { outline: 3px solid var(--ok, #2e7d32); background: #eef7ee; }
+
+/* Guided planning (PPOST) */
+.ppost-obj { border: 1px solid var(--line, #ddd); border-radius: 8px; padding: 10px; margin: 10px 0; }
+.ppost-strat { border-left: 3px solid var(--line, #ddd); padding-left: 10px; margin: 10px 0 10px 8px; }
+.ppost-strat .row > label, .ppost-strat .row > input { flex: 1; }
+.chips.smart { margin: 4px 0 8px; }
