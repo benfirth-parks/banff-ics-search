@@ -84,7 +84,9 @@ async function doSync(incidentId: string, code: string) {
     await flush();
 
     // Pull
-    const cursorKey = `cursor2:${incidentId}`;
+    // Bump the version when a table starts syncing, so each device pulls the
+    // whole incident once and picks up rows it skipped before it knew the table.
+    const cursorKey = `cursor3:${incidentId}`;
     let since = Number((await db.meta.get(cursorKey))?.value ?? 0);
     for (;;) {
       const r = await api<{ rows: { tbl: TableName; data: BaseRecord }[]; cursor: number; more: boolean; locks: Record<string, Lock> }>({ op: 'pull', code, since });
