@@ -2,6 +2,7 @@ import { FormFrame, Box, Text, RowTable } from '../components/ui';
 import type { CommsRow } from '../db/types';
 import { opLabel } from '../lib/hooks';
 import type { FormProps } from './common';
+import { REPEATERS } from '../data/seed';
 
 const blank: CommsRow = { zone: '', channel: '', func: '', name: '', assignment: '', rxFreq: '', rxTone: '', txFreq: '', txTone: '', mode: 'A', remarks: '' };
 
@@ -17,6 +18,16 @@ export function Ics205({ incident, op, update }: FormProps) {
           { key: 'txTone', label: 'TX tone' }, { key: 'mode', label: 'Mode (A/D/M)', width: '5rem' }, { key: 'remarks', label: 'Remarks' },
         ]} />
       </Box>
+      <div className="no-print row">
+        <select value="" onChange={(e) => {
+          const r = REPEATERS[Number(e.target.value)];
+          if (r) update({ comms: [...op.comms, { ...blank, zone: 'Radio', channel: `Ch. ${r.channel}`, name: `${r.site} repeater (${r.net.toLowerCase()})`, func: '', rxFreq: r.rx, rxTone: r.tone, txFreq: r.tx, txTone: r.tone, remarks: 'Repeater' }] });
+        }}>
+          <option value="">+ Add a Banff repeater…</option>
+          {REPEATERS.map((r, i) => <option key={i} value={i}>Ch. {r.channel} · {r.site} ({r.net}) · Rx {r.rx} / Tx {r.tx} · tone {r.tone}</option>)}
+        </select>
+        <span className="muted small-print">From the Banff Radio Repeaters map in the VS Tool Kit.</span>
+      </div>
       <Box n="4" title="Special instructions"><Text multiline value={op.commsSpecialInstructions} onCommit={(v) => update({ commsSpecialInstructions: v })} /></Box>
     </FormFrame>
   );
