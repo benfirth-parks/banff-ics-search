@@ -104,12 +104,15 @@ export async function rolloverOpPeriod(incident: Incident, from: OpPeriod, start
   const { id: _id, updatedAt: _u, dirty: _d, ...rest } = from;
   const next: OpPeriod = {
     ...structuredClone(rest), id: uid(), updatedAt: at, number: from.number + 1, start, end, status: 'active',
-    actions: [], preparedBy: '', approvedBy: '',
+    actions: [], preparedBy: '', approvedBy: '', finalizedAt: undefined, finalizedBy: undefined,
   };
   const org: Record<string, OrgSlot> = {};
   for (const [k, v] of Object.entries(from.org)) org[k] = { ...v, since: start };
   next.org = org;
   await save('opPeriods', next);
+  // Carry the maps, photos and cover photo forward so the next IAP starts from them.
+  const atts = await db.attachments.where('opPeriodId').equals(from.id).toArray();
+  await db.attachments.bulkAdd(atts.map((a) => ({ ...a, id: uid(), opPeriodId: next.id, addedAt: at })));
   await patch<OpPeriod>('opPeriods', from.id, { status: 'closed' });
   await patch<Incident>('incidents', incident.id, { currentOpPeriodId: next.id });
 

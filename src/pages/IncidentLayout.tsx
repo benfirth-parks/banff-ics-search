@@ -5,6 +5,7 @@ import { useIncident, useOp } from '../lib/hooks';
 import { startSync, stopSync } from '../lib/sync';
 import { SyncBadge } from '../components/SyncBadge';
 import { displayName, fmt } from '../components/ui';
+import { purgeDate, reopenIncident } from '../lib/iap';
 
 export interface Ctx { incident: Incident; op: OpPeriod; update: (c: Partial<OpPeriod>) => void }
 export const useCtx = () => useOutletContext<Ctx>();
@@ -28,6 +29,10 @@ export function IncidentLayout() {
     <div className="layout">
       <div className="appbar no-print">
         {incident.exercise && <div className="exercise-strip">EXERCISE · TRAINING DATA ONLY</div>}
+        {incident.closedAt && <div className="closed-strip">
+          <b>Incident closed {fmt(incident.closedAt)}.</b> All of its data is deleted from this device on {fmt(purgeDate(incident.closedAt).toISOString())}. Download the IAP PDFs from Op periods before then.
+          <button onClick={() => reopenIncident(incident)}>Reopen</button>
+        </div>}
         <header className="topbar">
           <Link to="/" className="brand" title="All incidents"><img src="/icon.svg" alt="" /><span>ICS</span></Link>
           <div className="inc">

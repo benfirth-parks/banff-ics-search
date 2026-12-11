@@ -23,10 +23,11 @@ export function FormsPage() {
           {periods.map((p) => <option key={p.id} value={p.id}>Op period {p.number}{p.id === currentOp.id ? ' (current)' : ` (${p.status})`}</option>)}
         </select>
         <button onClick={() => window.print()}>Print this form</button>
-        <Link className="button" to={`/i/${incident.id}/print?op=${op.id}`} target="_blank">Print IAP</Link>
+        <Link className="button" to={`/i/${incident.id}/print?op=${op.id}`} target="_blank">IAP: attach, approve, PDF</Link>
       </div>
       {op.id !== currentOp.id && <p className="notice no-print">You are viewing a past operational period. Edits are still allowed.</p>}
-      <F.Component incident={incident} op={op} update={update} />
+      {op.finalizedAt && <p className="notice locked-note">Approved by {op.finalizedBy} and locked. Unlock it from the IAP page to make changes.</p>}
+      <fieldset className="lock" disabled={!!op.finalizedAt}><F.Component incident={incident} op={op} update={update} /></fieldset>
     </div>
   );
 }
