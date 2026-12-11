@@ -10,6 +10,8 @@ import {
   STATUS_LABEL, STILL_MISSING, TRIAGE_LABEL, AREA_METHODS, burialMinutes, burialPhase,
   type AvySite, type AvyParty, type AvyArea, type PartyStatus, type Triage,
 } from './types';
+import { AtlasDatalists, AtlasHint } from '../components/Atlas';
+import { atlasPath } from '../data/avalancheAtlas';
 import './avalanche.css';
 
 type Tab = 'board' | 'parties' | 'areas' | 'patients' | 'site' | 'checklist';
@@ -242,7 +244,14 @@ function SitePanel({ site }: { site: AvySite }) {
           <Text label="Time of avalanche" type="datetime-local" value={toLocalInput(site.avalancheTime)} onCommit={(v) => set({ avalancheTime: fromLocalInput(v) })} />
           <Text label="Time reported" type="datetime-local" value={toLocalInput(site.reportedTime)} onCommit={(v) => set({ reportedTime: fromLocalInput(v) })} />
           {T('Reported by', 'reportedBy')}
-          {T('Path / location', 'path')}
+          <AtlasDatalists />
+          <label className="field"><span>Path / location</span>
+            <Text value={site.path} list="atlas-paths" placeholder="Atlas path or description" onCommit={(v) => {
+              const a = atlasPath(v);
+              set({ path: v, ...(a && !site.coords && a.lat ? { coords: `${a.lat}, ${a.lon}` } : {}), ...(a && !site.aspect && a.aspect ? { aspect: a.aspect } : {}) });
+            }} />
+            <AtlasHint name={site.path} events />
+          </label>
           {T('Coordinates', 'coords')}
           <Select label="Size" value={site.size} blank="—" options={['D1', 'D1.5', 'D2', 'D2.5', 'D3', 'D3.5', 'D4', 'D5']} onChange={(v) => set({ size: v })} />
           <Select label="Type" value={site.avyType} blank="—" options={['Storm slab', 'Wind slab', 'Persistent slab', 'Deep persistent slab', 'Wet slab', 'Loose dry', 'Loose wet', 'Cornice', 'Glide']} onChange={(v) => set({ avyType: v })} />

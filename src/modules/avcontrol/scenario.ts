@@ -1,6 +1,7 @@
 // Tabletop exercise for the avalanche control module. Everything is fictional:
-// people, call signs, aircraft registration and events. Path and target names
-// are SAMPLES for training, not the real Parks Canada avalanche atlas.
+// people, call signs, aircraft registration and events. Path names are real
+// paths from the BYK avalanche atlas (src/data/avalancheAtlas.ts); target codes
+// and the storm are made up.
 import { db, save, patch, uid, nowIso } from '../../db/db';
 import { createIncident, setPosition } from '../../lib/ops';
 import type { Incident, OpPeriod, Team, Assignment } from '../../db/types';
@@ -22,8 +23,8 @@ export async function loadAvControlExercise(): Promise<Incident> {
     caltopoUrl: 'https://caltopo.com/map.html#ll=51.60,-116.37&z=11',
     situationSummary:
       'EXERCISE. 45 cm of new snow in 36 h with strong SW winds. Natural avalanches size 2 to 2.5 observed overnight on two paths above Hwy 93N; ' +
-      'one deposit 0.5 m deep reached the road at the sample path "Hector Gully". Highway closed by Dispatch at 06:30 pending control. ' +
-      'Plan: helicopter control of six sample targets on four paths, then debris clearing and reopening by 13:00.\n' +
+      'one deposit 0.5 m deep reached the road from Hector 1. Highway closed by Dispatch at 06:30 pending control. ' +
+      'Plan: helicopter control of six targets on the five atlas paths between the junction and Bow Summit (Hector 1 and 2, Noseeum South and North, Dolomite), then debris clearing and reopening by 13:00.\n' +
       'Health and safety: explosives handling, helicopter operations, guards at closure gates in traffic, avalanche terrain below targets.',
     mapNotes: 'ICP: Lake Louise compound. Helibase: Lake Louise helipad. Explosives magazine: LL compound (sample). Closure gates: Hwy 93N at Hwy 1 junction, and at Bow Summit.',
   });
@@ -57,7 +58,7 @@ export async function loadAvControlExercise(): Promise<Incident> {
       '• Misfire: wait the required time, report to Command, path stays closed until cleared.',
     medicalProcedures: 'Responder injury: notify Command on Ch 1. Heli available for evacuation; Lake Louise ambulance on standby.',
     actions: [
-      { time: '06:30', action: 'Hwy 93N closed by Dispatch after deposit on road at Hector Gully (sample).' },
+      { time: '06:30', action: 'Hwy 93N closed by Dispatch after deposit on road from Hector 1.' },
       { time: '07:00', action: 'Avalanche control planning meeting at Lake Louise compound.' },
     ],
   });
@@ -70,7 +71,7 @@ export async function loadAvControlExercise(): Promise<Incident> {
   ];
   for (const t of teams) await save('teams', t);
   const asg: [number, string, string][] = [
-    [0, 'Targets HG-1 to BS-1', 'Helicopter avalanche control of the six planned targets in the order on the shot log. Report each shot and result to Command.'],
+    [0, 'Targets HE1-1 to DO-1', 'Helicopter avalanche control of the six planned targets in the order on the shot log. Report each shot and result to Command.'],
     [1, 'Hwy 93N at Hwy 1 junction', 'Hold the south closure gate. Sweep north to km 12 with Closure North before control. Report closed and swept.'],
     [2, 'Hwy 93N at Bow Summit', 'Hold the north closure gate. Sweep south to km 12. Report closed and swept.'],
   ];
@@ -87,7 +88,7 @@ export async function loadAvControlExercise(): Promise<Incident> {
     area: 'Hwy 93N, Hwy 1 junction to Bow Summit (km 0 to 40)',
     hazard: { alpine: 'High', treeline: 'Considerable', below: 'Moderate' },
     problems: 'Storm slab on all aspects above 1900 m; wind slab on N to E lee features.',
-    objective: 'Reduce the hazard to the highway from the four sample paths so it can reopen today.',
+    objective: 'Reduce the hazard to the highway from Hector, Noseeum and Dolomite so it can reopen today.',
     aircraft: 'Bell 407 C-FXMP (sample)', blaster: 'Jesse Nakamura',
     explosives: { magazine: 'Lake Louise magazine (sample)', issued: '', returned: '', checkedBy: '' },
     closures: [
@@ -96,12 +97,12 @@ export async function loadAvControlExercise(): Promise<Incident> {
       closure('Mosquito Creek trailhead and campground', 'Closure North', 'Closure 2', 'Trail'),
     ],
     targets: [
-      target('Hector Gully (sample)', 'HG-1', 'Helicopter bomb', '1', '5 kg ANFO + cast booster'),
-      target('Hector Gully (sample)', 'HG-2', 'Helicopter bomb', '1', '5 kg ANFO + cast booster'),
-      target('Crowfoot Slide (sample)', 'CF-1', 'Helicopter bomb', '2', '5 kg ANFO + cast booster'),
-      target('Waterfowl Chutes (sample)', 'WF-1', 'Helicopter bomb', '1', '5 kg ANFO + cast booster'),
-      target('Waterfowl Chutes (sample)', 'WF-2', 'Hand charge', '1', '2 kg emulsion'),
-      target('Bow Summit North (sample)', 'BS-1', 'Helicopter bomb', '1', '5 kg ANFO + cast booster'),
+      target('Hector 1', 'HE1-1', 'Helicopter bomb', '1', '5 kg ANFO + cast booster'),
+      target('Hector 1', 'HE1-2', 'Helicopter bomb', '1', '5 kg ANFO + cast booster'),
+      target('Hector 2', 'HE2-1', 'Helicopter bomb', '1', '5 kg ANFO + cast booster'),
+      target('Noseeum South', 'NS-1', 'Helicopter bomb', '2', '5 kg ANFO + cast booster'),
+      target('Noseeum North', 'NN-1', 'Helicopter bomb', '1', '5 kg ANFO + cast booster'),
+      target('Dolomite', 'DO-1', 'Helicopter bomb', '1', '5 kg ANFO + cast booster'),
     ],
   });
   await save('avControl', rec);
