@@ -63,8 +63,8 @@ const STAFF_VERSION = '2';
 
 /** ICS 205 channel plan from the Banff VS 205 template and the Aurora Lake IAP. */
 export const CHANNELS: RadioChannel[] = [
-  { id: 'pc-46', system: 'Radio', channel: 'Ch. 46', name: 'Banff repeater', func: 'Command Net', assignment: 'Check-in with IC and Dispatch', remarks: 'Repeater. Use to activate emergency response', rxFreq: '', txFreq: '', tone: '', mode: 'A' },
-  { id: 'pc-28', system: 'Radio', channel: 'Ch. 28', name: '', func: 'Command Net (205 template)', assignment: 'Check-in with IC and Dispatch', remarks: '', rxFreq: '', txFreq: '', tone: '', mode: 'A' },
+  { id: 'pc-46', system: 'Radio', channel: 'Ch. 46', name: 'Mt. Turner repeater (backcountry)', func: 'Command Net', assignment: 'Check-in with IC and Dispatch', remarks: 'Repeater. Use to activate emergency response', rxFreq: '165.165', txFreq: '167.535', tone: '192.8', mode: 'A' },
+  { id: 'pc-28', system: 'Radio', channel: 'Ch. 28', name: 'Inglismaldie repeater (frontcountry)', func: 'Command Net (205 template)', assignment: 'Check-in with IC and Dispatch', remarks: '', rxFreq: '164.985', txFreq: '167.565', tone: '151.4', mode: 'A' },
   { id: 'pc-25', system: 'Radio', channel: 'Ch. 25', name: '', func: 'Tactical Net 1 (heli-sling)', assignment: 'Rescue S/B strike team and HEC strike team', remarks: 'No excess chatter', rxFreq: '', txFreq: '', tone: '', mode: 'A' },
   { id: 'pc-27', system: 'Radio', channel: 'Ch. 27', name: '', func: 'Tactical Net 2', assignment: '', remarks: '', rxFreq: '', txFreq: '', tone: '', mode: 'A' },
   { id: 'pc-26', system: 'Radio', channel: 'Ch. 26', name: '', func: 'Tactical Net 3', assignment: '', remarks: 'Simplex. Air to ground for Parks', rxFreq: '', txFreq: '', tone: '', mode: 'A' },
@@ -108,7 +108,31 @@ export function defaultAirOps(): AirOps {
   };
 }
 
-const REF_VERSION = '2';
+/**
+ * Banff radio repeaters, from "2024 Banff Radio Repeaters Range Map" in the VS Tool Kit
+ * (map updated May 30, 2023). Rx / Tx as listed on the map; the tone applies to both.
+ */
+export const REPEATERS: { channel: string; site: string; net: 'General' | 'Backcountry' | 'Frontcountry'; rx: string; tx: string; tone: string }[] = [
+  { channel: '2', site: 'Mt. Bourgeau', net: 'General', rx: '164.745', tx: '166.875', tone: '151.4' },
+  { channel: '4', site: 'Mt. Hector', net: 'General', rx: '166.05', tx: '166.65', tone: '151.4' },
+  { channel: '6', site: 'Mt. Sinclair / Mt. Wilson', net: 'General', rx: '165.165', tx: '167.535', tone: '151.4' },
+  { channel: '8', site: 'Mt. Shanks', net: 'General', rx: '166.23', tx: '166.935', tone: '151.4' },
+  { channel: '10', site: 'Mt. Stephen', net: 'Frontcountry', rx: '163.785', tx: '169.935', tone: '151.4' },
+  { channel: '12', site: 'Mt. Stephen', net: 'General', rx: '166.26', tx: '166.77', tone: '151.4' },
+  { channel: '28', site: 'Inglismaldie', net: 'Frontcountry', rx: '164.985', tx: '167.565', tone: '151.4' },
+  { channel: '30', site: 'Mt. Hector', net: 'Frontcountry', rx: '166.02', tx: '166.83', tone: '151.4' },
+  { channel: '32', site: 'Mt. Sinclair / Mt. Wilson / Tunnel', net: 'Frontcountry', rx: '165.585', tx: '167.625', tone: '151.4' },
+  { channel: '34', site: 'Mt. Shanks', net: 'Frontcountry', rx: '167.835', tx: '168.855', tone: '151.4' },
+  { channel: '36', site: 'Mt. Bourgeau', net: 'Backcountry', rx: '164.64', tx: '163.65', tone: '203.5' },
+  { channel: '38', site: 'Barrier Mountain', net: 'Backcountry', rx: '163.785', tx: '169.935', tone: '203.5' },
+  { channel: '40', site: 'Mt. White', net: 'Backcountry', rx: '165.165', tx: '167.535', tone: '203.5' },
+  { channel: '42', site: 'Mt. Harris', net: 'Backcountry', rx: '167.835', tx: '168.855', tone: '203.5' },
+  { channel: '44', site: 'Mt. Turbulent', net: 'Backcountry', rx: '167.835', tx: '168.855', tone: '192.8' },
+  { channel: '46', site: 'Mt. Turner', net: 'Backcountry', rx: '165.165', tx: '167.535', tone: '192.8' },
+  { channel: '48', site: 'Protection Mountain', net: 'Frontcountry', rx: '164.49', tx: '169.47', tone: '151.4' },
+];
+
+const REF_VERSION = '3';
 const SAMPLE_REF = { channels: ['c1', 'c2', 'c3', 'c4', 'c5'], hospitals: ['h1', 'h2', 'h3'], aircraft: ['a1', 'a2', 'a3'] };
 
 /** Swap the old made-up channels, hospitals and aircraft for the Banff VS ones, and add new pick-list items. Rows added by hand are kept. */
