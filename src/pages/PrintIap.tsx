@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useIncident, useOp } from '../lib/hooks';
-import { FORMS } from '../forms';
+import { FORMS, formLabel } from '../forms';
 
 /** Whole Incident Action Plan for printing (202-208, per the 202 component list). */
 export function PrintIap() {
@@ -17,7 +17,7 @@ export function PrintIap() {
         <h1>Incident Action Plan</h1>
         <h2>{incident.name} {incident.number && `· ${incident.number}`}</h2>
         <p>Operational period {op.number}: {new Date(op.start).toLocaleString('en-CA', { hour12: false })} to {new Date(op.end).toLocaleString('en-CA', { hour12: false })}</p>
-        <p>Contents: {forms.map((f) => `ICS ${f.num}`).join(', ')}</p>
+        <p>Contents: {forms.map(formLabel).join(', ')}</p>
         {incident.exercise && <p><b>EXERCISE · TRAINING DATA ONLY</b></p>}
       </section>
       {forms.map((F) => <div key={F.num} className="page-break"><F.Component incident={incident} op={op} update={update} /></div>)}

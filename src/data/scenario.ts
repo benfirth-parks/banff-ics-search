@@ -6,6 +6,7 @@
 import { db, save, patch, uid, nowIso, live } from '../db/db';
 import { createIncident, setPosition } from '../lib/ops';
 import { DEFAULT_SETTINGS } from '../searchmap/defaults';
+import { AMBULANCES } from './seed';
 import type { Incident, OpPeriod, Subject, Team, Assignment, Ambulance, AidStation } from '../db/types';
 
 type Planning = Pick<Subject, 'planningCoord' | 'planningPointKind' | 'travelBearing' | 'category' | 'terrain'>;
@@ -44,7 +45,6 @@ const SAFETY_DEFAULT =
   '• Steep terrain: do not enter technical terrain without a technical rescue team.';
 const MEDICAL_DEFAULT =
   'Any responder injury: notify Command on Ch 1, Medic 1 responds from ICP. Subject found: assess, keep warm, request evacuation through Ops. Heli evacuation in daylight only.';
-const AMBULANCE_DEFAULT: Ambulance = { service: 'Alberta EMS Banff (sample)', location: 'Banff', contact: '403-555-0401', level: 'ALS' };
 const SPECIAL = 'Call subject\'s name and whistle every 5 min. Check in every 30 min.';
 
 export const SCENARIOS: Scenario[] = [
@@ -527,7 +527,7 @@ export async function loadExercise(key: string = SCENARIOS[0]!.key): Promise<Inc
   await patch<OpPeriod>('opPeriods', op.id, {
     objectives: sc.objectives, commandEmphasis: sc.commandEmphasis, situationalAwareness: sc.situationalAwareness, weather: sc.weather,
     safetyMessage: sc.safetyMessage ?? SAFETY_DEFAULT, medicalProcedures: sc.medicalProcedures ?? MEDICAL_DEFAULT,
-    ambulances: [sc.ambulance ?? AMBULANCE_DEFAULT],
+    ambulances: sc.ambulance ? [sc.ambulance] : structuredClone(AMBULANCES),
     aidStations: [sc.aidStation ?? { name: 'ICP medical', location: 'ICP', contact: 'Medic 1 / Ch 1', paramedics: true }],
     actions: sc.actions.map(([time, action]) => ({ time, action })),
   });

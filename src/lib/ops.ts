@@ -2,6 +2,7 @@
 import { db, uid, nowIso, save, patch, live } from '../db/db';
 import type { IncidentType, Incident, OpPeriod, Team, Assignment, Handover, PositionLog, OrgSlot, CommsRow, Subject } from '../db/types';
 import { positionTitle, isCustom } from '../data/positions';
+import { CHANNELS, AMBULANCES, AID_STATIONS, MEDICAL_PROCEDURES, defaultAirOps } from '../data/seed';
 
 export function makeCode() {
   const words = ['BOW', 'ELK', 'PIKA', 'LYNX', 'MARMOT', 'RAVEN', 'CEDAR', 'SPRUCE', 'LARCH', 'SUMMIT'];
@@ -14,7 +15,7 @@ export function emptyOpPeriod(incidentId: string, number: number, start: string)
   return {
     id: uid(), incidentId, updatedAt: nowIso(), number, start, end: addHours(start, 12), status: 'active',
     objectives: [], commandEmphasis: '', situationalAwareness: '', siteSafetyPlanRequired: false,
-    siteSafetyPlanLocation: '', weather: '', iapComponents: ['202', '203', '204', '205', '206', '207', '208', 'Map'],
+    siteSafetyPlanLocation: '', weather: '', iapComponents: ['SIT', '202', '203', '204', '205', '206', '207', '208', '220', 'Map'],
     preparedBy: '', approvedBy: '', actions: [], org: {}, comms: [], commsSpecialInstructions: '',
     aidStations: [], ambulances: [], hospitals: [], medicalProcedures: '', medicalAviation: false,
     safetyMessage: '', safetyPlan: '',
@@ -26,12 +27,17 @@ export async function createIncident(input: { name: string; number: string; loca
   const start = nowIso();
   const op = emptyOpPeriod(id, 1, start);
   // Prefill comms and medical from reference data so the 205/206 are never blank.
-  const channels = await db.channels.toArray();
+  const rank = (id: string) => { const i = CHANNELS.findIndex((c) => c.id === id); return i < 0 ? 99 : i; };
+  const channels = (await db.channels.toArray()).sort((a, b) => rank(a.id) - rank(b.id));
   op.comms = channels.map<CommsRow>((c) => ({
-    zone: '', channel: c.channel, func: c.func, name: c.name, assignment: '', rxFreq: c.rxFreq,
-    rxTone: c.tone, txFreq: c.txFreq, txTone: c.tone, mode: c.mode, remarks: '',
+    zone: c.system ?? '', channel: c.channel, func: c.func, name: c.name, assignment: c.assignment ?? '', rxFreq: c.rxFreq,
+    rxTone: c.tone, txFreq: c.txFreq, txTone: c.tone, mode: c.mode, remarks: c.remarks ?? '',
   }));
   op.hospitals = (await db.hospitals.toArray()).map(({ id: _id, ...h }) => h);
+  op.ambulances = structuredClone(AMBULANCES);
+  op.aidStations = structuredClone(AID_STATIONS);
+  op.medicalProcedures = MEDICAL_PROCEDURES;
+  op.air = defaultAirOps();
   if (input.icName) op.org.ic = { name: input.icName, since: start };
   const incident: Incident = {
     id, incidentId: id, updatedAt: start, name: input.name, number: input.number, type: input.type ?? 'missing-person',
