@@ -1,5 +1,5 @@
 // Core data model. Every synced record shares BaseRecord so the sync layer can
-// treat all tables the same way (last-write-wins on updatedAt, soft delete).
+// treat all tables the same way (newest edit wins per field, soft delete).
 
 export interface BaseRecord {
   id: string;
@@ -7,6 +7,7 @@ export interface BaseRecord {
   updatedAt: string; // ISO
   deleted?: boolean;
   dirty?: 0 | 1; // 1 = changed locally, not yet pushed
+  fieldTs?: Record<string, string>; // when each field was last changed (for merging)
 }
 
 /** Incident types. v1 only supports missing-person, but the field exists so

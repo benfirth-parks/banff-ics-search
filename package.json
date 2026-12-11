@@ -10,7 +10,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.4",
+    "@netlify/blobs": "^11.1.13",
     "clipper-lib": "^6.4.2",
     "dexie": "^4.0.10",
     "dexie-react-hooks": "^1.1.7",
@@ -23,6 +23,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@netlify/functions": "^7.0.0",
     "@types/clipper-lib": "^6.4.0",
     "@types/geojson": "^7946.0.16",
     "@types/proj4": "^2.5.6",

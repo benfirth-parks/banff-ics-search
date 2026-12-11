@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, live } from '../db/db';
 import { createIncident } from '../lib/ops';
-import { joinRemote, syncEnabled, syncNow } from '../lib/sync';
+import { joinRemote, syncNow } from '../lib/sync';
 import { loadExercise, SCENARIOS } from '../data/scenario';
 import { fmt, displayName } from '../components/ui';
 import type { IncidentType } from '../db/types';
@@ -30,7 +30,6 @@ export function Home() {
     if (!c) return;
     const local = await db.incidents.where('code').equals(c).first();
     if (local) return go(local.id);
-    if (!syncEnabled) return setMsg('No incident with that code on this device, and cloud sync is not set up yet.');
     if (!navigator.onLine) return setMsg('You are offline. Join once while online; after that the incident works offline.');
     setMsg('Looking up code…');
     try {
@@ -118,7 +117,7 @@ export function Home() {
           }}>Load tabletop exercise</button>
         </section>
       </div>
-      <p className="muted center"><Link to="/reference">Reference data and templates</Link> · {syncEnabled ? 'Cloud sync available' : 'Local-only mode (cloud sync not configured)'} · Training data only</p>
+      <p className="muted center"><Link to="/reference">Reference data and templates</Link> · Incidents are shared between devices by their code · Training data only</p>
     </div>
   );
 }

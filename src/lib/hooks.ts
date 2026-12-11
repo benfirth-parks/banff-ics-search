@@ -47,7 +47,7 @@ export function usePickList(id: string) {
 }
 
 export function useSyncState() {
-  const [s, setS] = useState<SyncState>({ status: 'local-only', pending: 0 });
+  const [s, setS] = useState<SyncState>({ status: 'offline', pending: 0, locks: {} });
   useEffect(() => subscribeSync(setS), []);
   return s;
 }
