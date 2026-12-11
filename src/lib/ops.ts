@@ -106,6 +106,8 @@ export async function rolloverOpPeriod(incident: Incident, from: OpPeriod, start
     ...structuredClone(rest), id: uid(), updatedAt: at, number: from.number + 1, start, end, status: 'active',
     actions: [], preparedBy: '', approvedBy: '', finalizedAt: undefined, finalizedBy: undefined,
   };
+  // Tactics start unlinked: the new period gets its own 204s.
+  next.plan = next.plan?.map((o) => ({ ...o, strategies: o.strategies.map((st) => ({ ...st, tactics: st.tactics.map((t) => ({ ...t, assignmentId: undefined })) })) }));
   const org: Record<string, OrgSlot> = {};
   for (const [k, v] of Object.entries(from.org)) org[k] = { ...v, since: start };
   next.org = org;

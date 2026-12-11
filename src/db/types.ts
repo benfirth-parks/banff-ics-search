@@ -38,7 +38,7 @@ export interface OrgSlot {
   agency?: string;
   contact?: string;
   since?: string;
-  /** Added positions only (keys starting "x-"): title, 203 section and who they report to. */
+  /** Title and reports-to: set for added positions (keys starting "x-"), or as an override when a standard box is relabelled or moved on the 207. Section: added positions only. */
   title?: string;
   section?: string;
   reportsTo?: string;
@@ -58,6 +58,9 @@ export interface CommsRow {
   remarks: string;
 }
 
+export interface Tactic { id: string; teamId?: string; who: string; task: string; segment: string; assignmentId?: string }
+export interface Strategy { id: string; text: string; tactics: Tactic[] }
+export interface PlanObjective { id: string; category: string; text: string; smart: string[]; strategies: Strategy[] }
 export interface SitStat { summary: string; actions: string; evidence: string; forecast: string; contacts: string; photos: string }
 export interface AirPerson { role: string; name: string; phone: string }
 export interface AirFreq { func: string; am: string; fm: string }
@@ -108,6 +111,9 @@ export interface OpPeriod extends BaseRecord {
   safetyPlan: string;
   /** ICS 202 incident priorities ticked (Life safety, Incident stabilization, Property / environment conservation). */
   priorities?: string[];
+  /** Guided planning (PPOST): problems, then objectives with strategies and tactics. Objectives feed the 202, tactics the 204s. */
+  problems?: string[];
+  plan?: PlanObjective[];
   /** IC approval: once set, this period's IAP is locked. */
   finalizedAt?: string;
   finalizedBy?: string;

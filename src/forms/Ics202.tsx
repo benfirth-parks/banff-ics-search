@@ -1,10 +1,11 @@
 import { FormFrame, Box, Text, Check, StringList, fmt } from '../components/ui';
 import { usePickList, opLabel } from '../lib/hooks';
 import type { FormProps } from './common';
+import { Link } from 'react-router-dom';
+import { PRIORITIES } from './Ppost';
 
 const COMPONENTS = ['SIT', '202', '203', '204', '205', '205A', '206', '207', '208', '220', 'Map/chart', 'Photos / sketches', 'Weather forecast', 'Subject profile'];
 const LABELS: Record<string, string> = { SIT: 'Situation Status' };
-const PRIORITIES = ['Life safety', 'Incident stabilization', 'Property / environment conservation'];
 
 export function Ics202({ incident, op, update }: FormProps) {
   const picks = usePickList('objectives');
@@ -23,7 +24,12 @@ export function Ics202({ incident, op, update }: FormProps) {
       </Box>
       <Box n="3" title="Objectives">
         <p className="muted no-print">Write SMART objectives: Specific, Measurable, Action oriented, Realistic, Time sensitive. Search objectives usually fall under Investigation, Containment or Search.</p>
-        <StringList numbered items={op.objectives} picks={picks} onChange={(objectives) => update({ objectives })} addLabel="Objective" /></Box>
+        {op.plan?.length
+          ? <><ol>{op.objectives.map((o, i) => <li key={i}>{o}</li>)}</ol>
+            <p className="muted no-print">These come from the guided planning step. <Link to={`/i/${incident.id}/forms/PLAN`}>Edit objectives, strategies and tactics</Link></p></>
+          : <><StringList numbered items={op.objectives} picks={picks} onChange={(objectives) => update({ objectives })} addLabel="Objective" />
+            <p className="muted no-print">Or use the <Link to={`/i/${incident.id}/forms/PLAN`}>guided planning step (PPOST)</Link>, which also builds the 204s.</p></>}
+      </Box>
       <Box n="4" title="Operational period command emphasis"><Text multiline value={op.commandEmphasis} onCommit={(v) => update({ commandEmphasis: v })} /></Box>
       <Box title="General situational awareness"><Text multiline value={op.situationalAwareness} onCommit={(v) => update({ situationalAwareness: v })} /></Box>
       <Box title="Weather"><Text multiline rows={2} value={op.weather} onCommit={(v) => update({ weather: v })} /></Box>
