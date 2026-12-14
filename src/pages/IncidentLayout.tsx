@@ -4,6 +4,7 @@ import type { Incident, OpPeriod } from '../db/types';
 import { useIncident, useOp } from '../lib/hooks';
 import { startSync, stopSync } from '../lib/sync';
 import { SyncBadge } from '../components/SyncBadge';
+import { ShareIncidentButton } from '../components/ShareIncident';
 import { displayName, fmt } from '../components/ui';
 import { purgeDate, reopenIncident } from '../lib/iap';
 
@@ -39,6 +40,7 @@ export function IncidentLayout() {
             <span className="inc-name" title={incident.name}>{displayName(incident.name, incident.exercise)}</span>
             <span className="inc-meta">Code <code>{incident.code}</code> · Op period {op.number} · ends {fmt(op.end)}</span>
           </div>
+          <ShareIncidentButton incident={incident} label="QR" />
           <SyncBadge />
         </header>
         <nav className="tabs" aria-label="Incident sections">

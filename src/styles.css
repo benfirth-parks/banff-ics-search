@@ -321,3 +321,21 @@ body.pdf-mode .pdf-val.multi { white-space: pre-wrap; }
   .form-lock-bar { flex-wrap: wrap; }
 }
 .org-chart > ul { width: max-content; min-width: 100%; margin: 0 auto; } /* lets a wide chart scroll to its left edge instead of clipping it */
+
+/* Share incident by QR code */
+.share-btn { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.3); padding: 6px 10px; border-radius: 8px; font-weight: 600; white-space: nowrap; cursor: pointer; min-height: 36px; }
+.share-btn:hover { background: rgba(255,255,255,.24); }
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(10, 25, 15, .55); display: grid; place-items: center; padding: 12px; }
+.modal { background: #fff; color: var(--ink, #1b261f); border-radius: 14px; box-shadow: var(--shadow-lg); width: min(420px, 100%); max-height: calc(100vh - 24px); overflow: auto; padding: 16px 18px; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.modal-head h2 { margin: 0; }
+.modal-head .ghost { background: none; border: 0; font-size: 1.2rem; cursor: pointer; min-width: 40px; min-height: 40px; }
+.share-modal .segmented { margin: 10px auto; }
+.qr-box { width: min(280px, 100%); margin: 0 auto; background: #fff; }
+.qr-box svg { display: block; width: 100%; height: auto; }
+.share-link { width: 100%; font-family: ui-monospace, monospace; font-size: 0.8rem; margin-bottom: 10px; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.share-actions button { min-height: 40px; }
+.join-card { max-width: 480px; margin: 40px auto; }
+.field-head .share-btn .share-label { display: none; }
+.field-head .share-btn { font-size: 1.1rem; padding: 4px 9px; }
