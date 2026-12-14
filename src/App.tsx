@@ -11,6 +11,7 @@ import { SubjectPage } from './pages/SubjectPage';
 import { ReferencePage } from './pages/ReferencePage';
 import { FieldPage } from './pages/FieldPage';
 import { PrintIap } from './pages/PrintIap';
+import { JoinPage } from './pages/JoinPage';
 const RescuePage = lazy(() => import('./modules/rescue/RescuePage').then((m) => ({ default: m.RescuePage })));
 const AvalanchePage = lazy(() => import('./avalanche/AvalanchePage').then((m) => ({ default: m.AvalanchePage })));
 import { AvControlPage } from './modules/avcontrol/AvControlPage';
@@ -22,6 +23,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/reference" element={<ReferencePage />} />
+        <Route path="/join/:code" element={<JoinPage />} />
         <Route path="/i/:incidentId/field" element={<FieldPage />} />
         <Route path="/i/:incidentId/print" element={<PrintIap />} />
         <Route path="/i/:incidentId" element={<IncidentLayout />}>

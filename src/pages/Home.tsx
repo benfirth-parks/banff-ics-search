@@ -3,7 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, live } from '../db/db';
 import { createIncident } from '../lib/ops';
-import { joinRemote, syncNow } from '../lib/sync';
+import { joinByCode } from '../lib/join';
+import { ShareIncidentButton } from '../components/ShareIncident';
 import { loadExercise, SCENARIOS } from '../data/scenario';
 import { fmt, displayName } from '../components/ui';
 import type { IncidentType } from '../db/types';
@@ -26,20 +27,9 @@ export function Home() {
   const go = (id: string) => nav(role === 'field' ? `/i/${id}/field` : `/i/${id}`);
 
   const join = async () => {
-    const c = code.trim().toUpperCase();
-    if (!c) return;
-    const local = await db.incidents.where('code').equals(c).first();
-    if (local) return go(local.id);
-    if (!navigator.onLine) return setMsg('You are offline. Join once while online; after that the incident works offline.');
+    if (!code.trim()) return;
     setMsg('Looking up code…');
-    try {
-      const id = await joinRemote(c);
-      if (!id) return setMsg('No incident found with that code.');
-      // Pull everything, then open.
-      await db.meta.put({ key: `code:${id}`, value: c });
-      await syncNow(id, c);
-      go(id);
-    } catch (e) { setMsg('Could not join: ' + (e as Error).message); }
+    try { go(await joinByCode(code)); } catch (e) { setMsg((e as Error).message); }
   };
 
   return (
@@ -63,6 +53,7 @@ export function Home() {
               </div>
               <Link className="button primary-link" to={`/i/${i.id}`}>Command post</Link>
               <Link className="button" to={`/i/${i.id}/field`}>📱 Field</Link>
+              <ShareIncidentButton incident={i} className="button" label="QR" />
             </li>
           ))}</ul>
         </section>

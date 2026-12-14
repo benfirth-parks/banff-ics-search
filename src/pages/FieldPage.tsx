@@ -7,6 +7,7 @@ import type { CheckIn, Team, Assignment } from '../db/types';
 import { getPosition, latLon } from '../lib/device';
 import { fmtTime, displayName, Status } from '../components/ui';
 import { SyncBadge } from '../components/SyncBadge';
+import { ShareIncidentButton } from '../components/ShareIncident';
 import { syncEnabled } from '../lib/sync';
 import { ClueForm } from '../components/ClueForm';
 import { DebriefForm } from '../components/DebriefForm';
@@ -57,6 +58,7 @@ export function FieldPage() {
       <header className="field-head">
         <Link to="/">←</Link>
         <div><b>{incident.exercise ? 'EXERCISE · ' : ''}{displayName(incident.name, incident.exercise)}</b><div className="muted small-print">Op period {op.number} · ends {fmtTime(op.end)}</div></div>
+        <ShareIncidentButton incident={incident} label="QR" />
         <SyncBadge />
       </header>
       <div className="field-body">
