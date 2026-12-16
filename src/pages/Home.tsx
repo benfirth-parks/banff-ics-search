@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, live } from '../db/db';
-import { createIncident } from '../lib/ops';
+import { createIncident, deleteIncidentLocal, unsyncedCount } from '../lib/ops';
 import { joinByCode } from '../lib/join';
 import { ShareIncidentButton } from '../components/ShareIncident';
 import { loadExercise, SCENARIOS } from '../data/scenario';
@@ -57,6 +57,11 @@ export function Home() {
                   <Link className="button" to={`/i/${i.id}/field`}>📱 Field</Link>
                 </div>
                 <ShareIncidentButton incident={i} className="button il-qr" label="Share QR code" />
+                <button className="link danger small il-del" onClick={async () => {
+                  const n = await unsyncedCount(i.id);
+                  const warn = n ? `\n\nWARNING: ${n} change${n === 1 ? ' has' : 's have'} not synced yet and will be lost.` : '';
+                  if (confirm(`Delete "${displayName(i.name, i.exercise)}" from this device?\n\nThis only removes it here. Other devices and the shared copy keep it; join again with code ${i.code} to get it back.${warn}`)) await deleteIncidentLocal(i.id);
+                }}>Delete from this device</button>
               </div>
             </li>
           ))}</ul>

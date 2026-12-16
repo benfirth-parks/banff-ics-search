@@ -1,4 +1,6 @@
 // Incident, operational period and handover logic.
+import type { Table } from 'dexie';
+import { SYNC_TABLES } from '../db/types';
 import { db, uid, nowIso, save, patch, live } from '../db/db';
 import type { IncidentType, Incident, OpPeriod, Team, Assignment, Handover, PositionLog, OrgSlot, CommsRow, Subject } from '../db/types';
 import { positionTitle, isCustom } from '../data/positions';
@@ -184,4 +186,29 @@ export async function build201Snapshot(incidentId: string, opId: string): Promis
     assignments: live(await db.assignments.where('opPeriodId').equals(opId).toArray()),
     resources: live(await db.resources.where('incidentId').equals(incidentId).toArray()),
   };
+}
+
+/** Rows of this incident not yet sent to the shared copy. */
+export async function unsyncedCount(incidentId: string) {
+  let n = 0;
+  for (const t of SYNC_TABLES) {
+    const tbl = db[t] as unknown as Table<{ incidentId?: string; id: string; dirty?: number }, string>;
+    n += await tbl.where('dirty').equals(1).filter((r) => (t === 'incidents' ? r.id : r.incidentId) === incidentId).count();
+  }
+  return n;
+}
+
+/** Remove an incident and all its data from this device only. The shared copy
+ *  (and other devices) are untouched; joining again with the code brings it back. */
+export async function deleteIncidentLocal(incidentId: string) {
+  const tables = SYNC_TABLES.map((t) => db[t] as unknown as Table<unknown, string>);
+  await db.transaction('rw', [...tables, db.meta], async () => {
+    for (const t of SYNC_TABLES) {
+      if (t === 'incidents') await db.incidents.delete(incidentId);
+      else await (db[t] as unknown as Table<{ incidentId: string }, string>).where('incidentId').equals(incidentId).delete();
+    }
+    await db.meta.where('key').anyOf(
+      (await db.meta.toCollection().primaryKeys()).filter((k) => k.endsWith(`:${incidentId}`)),
+    ).delete();
+  });
 }

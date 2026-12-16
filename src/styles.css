@@ -342,3 +342,4 @@ body.pdf-mode .pdf-val.multi { white-space: pre-wrap; }
 .incident-list .il-actions { display: flex; flex-direction: column; gap: 6px; }
 .incident-list .il-open { display: flex; gap: 8px; }
 .incident-list .il-qr { width: 100%; }
+.incident-list .il-del { align-self: flex-end; margin-top: 0; }
