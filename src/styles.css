@@ -339,3 +339,6 @@ body.pdf-mode .pdf-val.multi { white-space: pre-wrap; }
 .join-card { max-width: 480px; margin: 40px auto; }
 .field-head .share-btn .share-label { display: none; }
 .field-head .share-btn { font-size: 1.1rem; padding: 4px 9px; }
+.incident-list .il-actions { display: flex; flex-direction: column; gap: 6px; }
+.incident-list .il-open { display: flex; gap: 8px; }
+.incident-list .il-qr { width: 100%; }

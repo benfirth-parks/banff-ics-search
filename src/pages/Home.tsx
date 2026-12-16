@@ -51,9 +51,13 @@ export function Home() {
                 <div className="il-name">{i.exercise && <span className="tag">Exercise</span>} {displayName(i.name, i.exercise)}</div>
                 <div className="il-meta">{TYPE_LABEL[i.type ?? 'missing-person'] ?? i.type} · Code <code>{i.code}</code> · Started {fmt(i.startedAt)}</div>
               </div>
-              <Link className="button primary-link" to={`/i/${i.id}`}>Command post</Link>
-              <Link className="button" to={`/i/${i.id}/field`}>📱 Field</Link>
-              <ShareIncidentButton incident={i} className="button" label="QR" />
+              <div className="il-actions">
+                <div className="il-open">
+                  <Link className="button primary-link" to={`/i/${i.id}`}>Command post</Link>
+                  <Link className="button" to={`/i/${i.id}/field`}>📱 Field</Link>
+                </div>
+                <ShareIncidentButton incident={i} className="button il-qr" label="Share QR code" />
+              </div>
             </li>
           ))}</ul>
         </section>
