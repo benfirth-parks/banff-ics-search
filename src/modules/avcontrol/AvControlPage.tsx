@@ -5,6 +5,7 @@ import { useTable } from '../../lib/hooks';
 import { patch, nowIso } from '../../db/db';
 import type { OpPeriod } from '../../db/types';
 import { Text, Select, Check, fmtTime } from '../../components/ui';
+import { logAction, useAvControl } from './hooks';
 import { AtlasDatalists, AtlasHint } from '../../components/Atlas';
 import { ATLAS_PATHS, ATLAS_REGIONS } from '../../data/avalancheAtlas';
 import {
@@ -22,15 +23,6 @@ const CLOSURE_NEXT: Record<ClosureStatus, [ClosureStatus, string, keyof Closure]
 const SHOT_LABEL: Record<ShotStatus, string> = {
   planned: 'Planned', fired: 'Fired', misfire: 'MISFIRE', 'misfire-cleared': 'Misfire cleared', skipped: 'Skipped',
 };
-
-/** Appends a line to the ICS 201 actions log for this period. */
-export async function logAction(op: OpPeriod, action: string) {
-  await patch<OpPeriod>('opPeriods', op.id, { actions: [...op.actions, { time: nowIso(), action }] });
-}
-
-export function useAvControl(incidentId: string, opPeriodId: string) {
-  return useTable('avControl', incidentId, opPeriodId)[0];
-}
 
 export function AvControlPage() {
   const { incident, op } = useCtx();

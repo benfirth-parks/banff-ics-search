@@ -10,7 +10,7 @@
 // Every write is a compare-and-swap on the blob's etag, retried on conflict.
 import type { Config } from '@netlify/functions';
 import { mergeRecords, type Rec } from '../../src/lib/merge.ts';
-import { codeEntry, purgeIfExpired, resolve, store } from '../shared/store.mts';
+import { codeEntry, purgeIfExpired, resolve, store, tooManyMisses } from '../shared/store.mts';
 
 type Entry = { t: string; d: Rec; s: number };
 type IncDoc = { seq: number; recs: Record<string, Entry> };
@@ -38,6 +38,7 @@ async function update<T>(key: string, empty: T, fn: (cur: T) => T | null): Promi
   throw new Error('busy, try again');
 }
 
+const TOO_MANY = () => json({ error: 'Too many unknown codes from this connection. Check the code and try again in an hour' }, 429);
 const GONE = () => json({ error: 'This incident was closed more than 14 days ago and has been deleted' }, 410);
 
 const activeLocks = (l: Locks | null) => {
@@ -56,8 +57,11 @@ export default async (req: Request) => {
 
   try {
     switch (b.op) {
-      case 'join':
-        return json({ incidentId: await resolve(code) });
+      case 'join': {
+        const id = await resolve(code);
+        if (!id && await tooManyMisses(req)) return TOO_MANY();
+        return json({ incidentId: id });
+      }
 
       case 'push': {
         const incidentId = String(b.incidentId ?? '');
@@ -88,7 +92,7 @@ export default async (req: Request) => {
       case 'pull': {
         if ((await codeEntry(code))?.purged) return GONE();
         const id = await resolve(code);
-        if (!id) return json({ rows: [], cursor: 0, more: false, locks: {} });
+        if (!id) return (await tooManyMisses(req)) ? TOO_MANY() : json({ rows: [], cursor: 0, more: false, locks: {} });
         const since = Number(b.since ?? 0);
         const [doc, locks] = await Promise.all([
           s.get(`inc/${id}`, { type: 'json' }) as Promise<IncDoc | null>,

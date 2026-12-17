@@ -6,6 +6,7 @@ import { setPosition, removeCustomPosition } from '../lib/ops';
 import { opLabel, useTable } from '../lib/hooks';
 import type { OpPeriod, Team } from '../db/types';
 import type { FormProps } from './common';
+import { PreparedBy } from './PreparedBy';
 
 export function StaffDatalist() {
   const staff = useLiveQuery(() => db.staff.toArray()) ?? [];
@@ -32,7 +33,7 @@ export function Ics203({ incident, op, update }: FormProps) {
 
   return (
     <FormFrame num="203" title="Organization Assignment List" incidentName={incident.name} opLabel={opLabel(op)}
-      footer={<Text label="Prepared by (Resources Unit Leader)" value={op.preparedBy} onCommit={(v) => update({ preparedBy: v })} />}>
+      footer={<PreparedBy op={op} update={update} form="203" role="Resources Unit Leader" />}>
       <StaffDatalist />
       <p className="muted no-print">Type or pick a name from the staff list. Changing a name records position history; use Handovers for a formal shift change. Use "Add person" for anyone not in the standard list (assistants, division supervisors, specialists).</p>
       <div className="cols2">

@@ -6,7 +6,7 @@ import { startSync, stopSync } from '../lib/sync';
 import { SyncBadge } from '../components/SyncBadge';
 import { ShareIncidentButton } from '../components/ShareIncident';
 import { displayName, fmt } from '../components/ui';
-import { purgeDate, reopenIncident } from '../lib/iap';
+import { purgeDate, reopenIncident } from '../lib/retention';
 
 export interface Ctx { incident: Incident; op: OpPeriod; update: (c: Partial<OpPeriod>) => void }
 export const useCtx = () => useOutletContext<Ctx>();
@@ -41,7 +41,7 @@ export function IncidentLayout() {
             <span className="inc-meta">Code <code>{incident.code}</code> · Op period {op.number} · ends {fmt(op.end)}</span>
           </div>
           <ShareIncidentButton incident={incident} label="QR" />
-          <SyncBadge />
+          <SyncBadge incident={incident} />
         </header>
         <nav className="tabs" aria-label="Incident sections">
           <NavLink end to="">Overview</NavLink>

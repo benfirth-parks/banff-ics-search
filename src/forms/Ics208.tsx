@@ -1,12 +1,13 @@
 import { FormFrame, Box, Text, Check } from '../components/ui';
 import { opLabel, usePickList } from '../lib/hooks';
 import type { FormProps } from './common';
+import { PreparedBy } from './PreparedBy';
 
 export function Ics208({ incident, op, update }: FormProps) {
   const picks = usePickList('safetyMessages');
   return (
     <FormFrame num="208" title="Safety Message / Plan" incidentName={incident.name} opLabel={opLabel(op)}
-      footer={<Text label="Prepared by (Safety Officer)" value={op.preparedBy} onCommit={(v) => update({ preparedBy: v })} />}>
+      footer={<PreparedBy op={op} update={update} form="208" role="Safety Officer" />}>
       <Box n="3" title="Safety message / expanded safety message, safety plan">
         <select className="no-print" value="" onChange={(e) => e.target.value && update({ safetyMessage: (op.safetyMessage ? op.safetyMessage + '\n' : '') + '• ' + e.target.value })}>
           <option value="">Add standard safety message…</option>

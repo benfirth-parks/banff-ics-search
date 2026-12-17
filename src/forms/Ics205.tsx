@@ -2,6 +2,7 @@ import { FormFrame, Box, Text, RowTable } from '../components/ui';
 import type { CommsRow } from '../db/types';
 import { opLabel } from '../lib/hooks';
 import type { FormProps } from './common';
+import { PreparedBy } from './PreparedBy';
 import { REPEATERS } from '../data/seed';
 
 const blank: CommsRow = { zone: '', channel: '', func: '', name: '', assignment: '', rxFreq: '', rxTone: '', txFreq: '', txTone: '', mode: 'A', remarks: '' };
@@ -9,7 +10,7 @@ const blank: CommsRow = { zone: '', channel: '', func: '', name: '', assignment:
 export function Ics205({ incident, op, update }: FormProps) {
   return (
     <FormFrame num="205" title="Incident Radio Communications Plan" incidentName={incident.name} opLabel={opLabel(op)}
-      footer={<Text label="Prepared by (Communications Unit Leader)" value={op.preparedBy} onCommit={(v) => update({ preparedBy: v })} />}>
+      footer={<PreparedBy op={op} update={update} form="205" role="Communications Unit Leader" />}>
       <Box n="3" title="Basic radio channel use">
         <RowTable rows={op.comms} onChange={(comms) => update({ comms })} blank={blank} addLabel="Channel" columns={[
           { key: 'zone', label: 'Zone/Grp', width: '5rem' }, { key: 'channel', label: 'Ch #', width: '4rem' },

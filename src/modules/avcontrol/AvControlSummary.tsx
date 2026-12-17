@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { patch, nowIso } from '../../db/db';
 import { fmtTime } from '../../components/ui';
 import { type AvControlRec, type Closure, status } from './model';
-import { useAvControl } from './AvControlPage';
+import { useAvControl } from './hooks';
 
 export function AvControlSummary({ incidentId, opPeriodId }: { incidentId: string; opPeriodId: string }) {
   const rec = useAvControl(incidentId, opPeriodId);

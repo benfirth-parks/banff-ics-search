@@ -9,6 +9,7 @@ import {
   emptyRescuePeriod, emptyMission, RESCUE_TYPES, ROPE_TYPES, ROPE_STATUS, FLIGHT_MISSIONS, PACKAGING, EVAC_METHODS, TRIAGE, PATIENT_STATUS,
   type RescuePeriod, type RescueMission, type Patient, type RescueLogEntry, type RopeSystem,
 } from './types';
+import { PatientBoard, triageClass } from './PatientBoard';
 import './rescue.css';
 
 const TABS = [
@@ -73,18 +74,6 @@ function MissionTab({ incident }: P) {
 }
 
 // ---------- Patients ----------
-export const triageClass = (t: string) => 'triage t-' + t.toLowerCase();
-
-export function PatientBoard({ patients }: { patients: Patient[] }) {
-  return (
-    <div className="table-wrap"><table className="grid compact"><thead><tr><th>Pt</th><th>Triage</th><th>Status</th><th>Location</th><th>Evac</th><th>Destination</th></tr></thead>
-      <tbody>{patients.map((p) => (
-        <tr key={p.id}><td><b>{p.label}</b> {p.name}</td><td><span className={triageClass(p.triage)}>{p.triage}</span></td><td><Status s={p.status} /></td>
-          <td>{p.location}</td><td>{p.evacMethod}</td><td>{p.destination}</td></tr>
-      ))}</tbody></table></div>
-  );
-}
-
 const sortPatients = (ps: Patient[]) => [...ps].sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
 
 function PatientsTab({ incident, op }: P) {

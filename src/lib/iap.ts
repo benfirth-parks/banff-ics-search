@@ -1,14 +1,14 @@
-// IAP output: attachments, IC sign-off lock, combined PDF, close-out and 14-day purge.
+// IAP output: attachments, IC sign-off lock and the combined PDF. Close-out and the 14-day purge are in retention.ts.
 import { PDFDocument } from 'pdf-lib';
 import { toCanvas } from 'html-to-image';
 import { db, uid, nowIso, patch, save, softDelete } from '../db/db';
-import type { Attachment, Incident, OpPeriod } from '../db/types';
+import type { Attachment, OpPeriod } from '../db/types';
+import { ALLOWED_MIME } from './files';
 
-export const RETENTION_DAYS = 14;
-export const purgeDate = (closedAt: string) => new Date(new Date(closedAt).getTime() + RETENTION_DAYS * 86400_000);
 export const iapTitle = (op: OpPeriod) => `Incident Action Plan - Operational Period ${op.number}`;
 
 export async function addAttachment(op: OpPeriod, kind: Attachment['kind'], file: File) {
+  if (!ALLOWED_MIME.test(file.type)) throw new Error(`${file.name}: only images (PNG, JPEG, GIF, WebP, HEIC) and PDFs can be attached.`);
   if (kind === 'cover') {
     const old = await db.attachments.where('opPeriodId').equals(op.id).filter((a) => a.kind === 'cover' && !a.deleted).primaryKeys();
     for (const id of old) await softDelete('attachments', id);
@@ -22,31 +22,11 @@ export async function addAttachment(op: OpPeriod, kind: Attachment['kind'], file
 
 /** IC approves the IAP: records who and when, and locks the period's forms. */
 export async function finalizeIap(op: OpPeriod, icName: string) {
-  await patch<OpPeriod>('opPeriods', op.id, { finalizedAt: nowIso(), finalizedBy: icName, approvedBy: icName });
+  const at = nowIso();
+  await patch<OpPeriod>('opPeriods', op.id, { finalizedAt: at, finalizedBy: icName, approvedBy: icName, prepared: { ...(op.prepared ?? {}), '202-approved': { name: icName, at } } });
 }
 export async function unlockIap(op: OpPeriod) {
   await patch<OpPeriod>('opPeriods', op.id, { finalizedAt: undefined, finalizedBy: undefined });
-}
-
-export async function closeIncident(incident: Incident) {
-  await patch<Incident>('incidents', incident.id, { closedAt: nowIso() });
-}
-export async function reopenIncident(incident: Incident) {
-  await patch<Incident>('incidents', incident.id, { closedAt: undefined });
-}
-
-/** Delete every record of incidents closed more than RETENTION_DAYS ago. Runs at app start. */
-export async function purgeExpiredIncidents() {
-  const now = Date.now();
-  const expired = (await db.incidents.toArray()).filter((i) => i.closedAt && purgeDate(i.closedAt).getTime() <= now);
-  for (const inc of expired) {
-    for (const t of db.tables) {
-      if (t.name === 'incidents') continue;
-      if (t.schema.indexes.some((ix) => ix.name === 'incidentId')) await t.where('incidentId').equals(inc.id).delete();
-    }
-    await db.incidents.delete(inc.id);
-  }
-  return expired.length;
 }
 
 const PAGE_W = 612, PAGE_H = 792, MARGIN = 24; // US letter, points

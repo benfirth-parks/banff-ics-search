@@ -16,6 +16,24 @@ export async function resolve(code: string): Promise<string | null> {
   return m && !m.purged ? m.incidentId : null;
 }
 
+/** Count a failed code lookup from this address; true once it has had too many this hour.
+ *  Codes have ~90 billion combinations, so 30 misses an hour makes guessing hopeless. */
+export const MISS_LIMIT = 30;
+export async function tooManyMisses(req: Request): Promise<boolean> {
+  const ip = req.headers.get('x-nf-client-connection-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+  const key = `rl/${Math.floor(Date.now() / 3600_000)}/${ip}`;
+  const s = store();
+  const n = Number((await s.get(key, { type: 'text' })) ?? 0) + 1;
+  await s.set(key, String(n));
+  return n > MISS_LIMIT;
+}
+/** Drop rate-limit counters from earlier hours. */
+export async function purgeOldCounters() {
+  const hour = String(Math.floor(Date.now() / 3600_000));
+  const { blobs } = await store().list({ prefix: 'rl/' });
+  for (const b of blobs) if (b.key.split('/')[1] !== hour) await store().delete(b.key);
+}
+
 type IncDoc = { recs: Record<string, { d: { closedAt?: string; code?: string } }> };
 export const incidentInfo = (doc: IncDoc | null, incidentId: string) => doc?.recs[`incidents/${incidentId}`]?.d;
 export const isExpired = (closedAt?: string) => !!closedAt && Date.parse(closedAt) + RETENTION_MS <= Date.now();

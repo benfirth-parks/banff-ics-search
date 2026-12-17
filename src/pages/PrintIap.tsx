@@ -80,7 +80,7 @@ export function PrintIap() {
           {!locked && <div className="row">
             <select value={kind} onChange={(e) => setKind(e.target.value as Attachment['kind'])}>{KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}</select>
             <input type="file" multiple accept="application/pdf,image/*" onChange={async (e) => {
-              for (const f of Array.from(e.target.files ?? [])) await addAttachment(op, kind, f);
+              for (const f of Array.from(e.target.files ?? [])) { try { await addAttachment(op, kind, f); } catch (err) { alert((err as Error).message); } }
               e.target.value = '';
             }} />
           </div>}

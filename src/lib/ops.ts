@@ -6,9 +6,27 @@ import type { IncidentType, Incident, OpPeriod, Team, Assignment, Handover, Posi
 import { positionTitle, isCustom } from '../data/positions';
 import { CHANNELS, AMBULANCES, AID_STATIONS, MEDICAL_PROCEDURES, defaultAirOps } from '../data/seed';
 
+/** Shared incident code, e.g. ELK-4821-K7PQ: a word, four digits and four letters/digits
+ *  (no 0/O/1/I), about 90 billion combinations, from the browser's secure random source. */
 export function makeCode() {
   const words = ['BOW', 'ELK', 'PIKA', 'LYNX', 'MARMOT', 'RAVEN', 'CEDAR', 'SPRUCE', 'LARCH', 'SUMMIT'];
-  return `${words[Math.floor(Math.random() * words.length)]}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const r = crypto.getRandomValues(new Uint32Array(6));
+  const tail = Array.from(r.slice(2), (n) => alphabet[n % alphabet.length]).join('');
+  return `${words[r[0] % words.length]}-${1000 + (r[1] % 9000)}-${tail}`;
+}
+
+/** Give an incident a fresh code (after a clash with another incident's code) and queue
+ *  every record to upload again under it. */
+export async function regenerateCode(incident: Incident) {
+  const code = makeCode();
+  for (const t of SYNC_TABLES) {
+    const tbl = db[t] as unknown as Table<{ id: string; incidentId?: string }, string>;
+    await tbl.filter((r) => (t === 'incidents' ? r.id : r.incidentId) === incident.id).modify({ dirty: 1 } as never);
+  }
+  await db.meta.delete(`cursor3:${incident.id}`);
+  await patch<Incident>('incidents', incident.id, { code });
+  return code;
 }
 
 const addHours = (iso: string, h: number) => new Date(new Date(iso).getTime() + h * 3600_000).toISOString();
@@ -106,7 +124,7 @@ export async function rolloverOpPeriod(incident: Incident, from: OpPeriod, start
   const { id: _id, updatedAt: _u, dirty: _d, ...rest } = from;
   const next: OpPeriod = {
     ...structuredClone(rest), id: uid(), updatedAt: at, number: from.number + 1, start, end, status: 'active',
-    actions: [], preparedBy: '', approvedBy: '', finalizedAt: undefined, finalizedBy: undefined,
+    actions: [], preparedBy: '', approvedBy: '', prepared: undefined, finalizedAt: undefined, finalizedBy: undefined,
   };
   // Tactics start unlinked: the new period gets its own 204s.
   next.plan = next.plan?.map((o) => ({ ...o, strategies: o.strategies.map((st) => ({ ...st, tactics: st.tactics.map((t) => ({ ...t, assignmentId: undefined })) })) }));
