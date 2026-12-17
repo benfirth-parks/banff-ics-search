@@ -7,6 +7,7 @@ import { SyncBadge } from '../components/SyncBadge';
 import { ShareIncidentButton } from '../components/ShareIncident';
 import { displayName, fmt } from '../components/ui';
 import { purgeDate, reopenIncident } from '../lib/retention';
+import { PhoneIcon } from '../components/icons';
 
 export interface Ctx { incident: Incident; op: OpPeriod; update: (c: Partial<OpPeriod>) => void }
 export const useCtx = () => useOutletContext<Ctx>();
@@ -55,7 +56,7 @@ export function IncidentLayout() {
           {!avc && incident.type !== 'avalanche' && <NavLink to="subject">Subject</NavLink>}
           <NavLink to="periods">Op periods</NavLink>
           <NavLink to="reference">Reference</NavLink>
-          <NavLink to="field" className="tab-field">📱 Field view</NavLink>
+          <NavLink to="field" className="tab-field"><PhoneIcon /> Field view</NavLink>
         </nav>
       </div>
       <main className="pad"><Outlet context={{ incident, op, update } satisfies Ctx} /></main>

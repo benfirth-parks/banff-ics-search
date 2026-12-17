@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 /** Text input that keeps its own state while focused and commits (debounced
  * and on blur) so live database updates never fight the cursor. */
 export function Text(props: {
   label?: string; value: string | undefined; onCommit: (v: string) => void; multiline?: boolean;
-  rows?: number; type?: string; placeholder?: string; list?: string; className?: string;
+  rows?: number; type?: string; placeholder?: string; list?: string; className?: string; ariaLabel?: string;
 }) {
   const [v, setV] = useState(props.value ?? '');
   const focused = useRef(false);
@@ -16,7 +16,7 @@ export function Text(props: {
     t.current = window.setTimeout(() => props.onCommit(nv), 400);
   };
   const common = {
-    value: v, placeholder: props.placeholder,
+    value: v, placeholder: props.placeholder, 'aria-label': props.label ? undefined : props.ariaLabel,
     onFocus: () => { focused.current = true; },
     onBlur: () => { focused.current = false; window.clearTimeout(t.current); if (v !== (props.value ?? '')) props.onCommit(v); },
   };
@@ -33,9 +33,9 @@ export function Check(props: { label: string; value: boolean; onChange: (v: bool
   );
 }
 
-export function Select(props: { label?: string; value: string; options: (string | { value: string; label: string })[]; onChange: (v: string) => void; blank?: string }) {
+export function Select(props: { label?: string; value: string; options: (string | { value: string; label: string })[]; onChange: (v: string) => void; blank?: string; ariaLabel?: string }) {
   const sel = (
-    <select value={props.value} onChange={(e) => props.onChange(e.target.value)}>
+    <select aria-label={props.label ? undefined : props.ariaLabel} value={props.value} onChange={(e) => props.onChange(e.target.value)}>
       {props.blank !== undefined && <option value="">{props.blank}</option>}
       {props.options.map((o) => typeof o === 'string'
         ? <option key={o} value={o}>{o}</option>
@@ -62,8 +62,8 @@ export function RowTable<T extends object>(props: {
               {props.columns.map((c) => (
                 <td key={c.key}>
                   {c.type === 'bool'
-                    ? <input type="checkbox" checked={Boolean((r as Record<string, unknown>)[c.key])} onChange={(e) => set(i, c.key, e.target.checked)} />
-                    : <Text value={String((r as Record<string, unknown>)[c.key] ?? '')} onCommit={(v) => set(i, c.key, v)} />}
+                    ? <input type="checkbox" aria-label={`${c.label}, row ${i + 1}`} checked={Boolean((r as Record<string, unknown>)[c.key])} onChange={(e) => set(i, c.key, e.target.checked)} />
+                    : <Text ariaLabel={`${c.label}, row ${i + 1}`} value={String((r as Record<string, unknown>)[c.key] ?? '')} onCommit={(v) => set(i, c.key, v)} />}
                 </td>
               ))}
               <td className="no-print"><button className="link danger" aria-label="Remove row" title="Remove row" onClick={() => props.onChange(props.rows.filter((_, j) => j !== i))}>✕</button></td>
@@ -83,7 +83,7 @@ export function StringList(props: { items: string[]; onChange: (v: string[]) => 
       <ol className={props.numbered ? 'strings' : 'strings plain'}>
         {props.items.map((s, i) => (
           <li key={i}>
-            <Text value={s} multiline rows={1} onCommit={(v) => props.onChange(props.items.map((x, j) => (j === i ? v : x)))} />
+            <Text ariaLabel={`Item ${i + 1}`} value={s} multiline rows={1} onCommit={(v) => props.onChange(props.items.map((x, j) => (j === i ? v : x)))} />
             <button className="link danger no-print" aria-label="Remove" title="Remove" onClick={() => props.onChange(props.items.filter((_, j) => j !== i))}>✕</button>
           </li>
         ))}
@@ -91,7 +91,7 @@ export function StringList(props: { items: string[]; onChange: (v: string[]) => 
       <div className="row no-print">
         <button className="small" onClick={() => props.onChange([...props.items, ''])}>+ {props.addLabel ?? 'Add'}</button>
         {props.picks && props.picks.length > 0 && (
-          <select value="" onChange={(e) => e.target.value && props.onChange([...props.items, e.target.value])}>
+          <select aria-label="Add from template" value="" onChange={(e) => e.target.value && props.onChange([...props.items, e.target.value])}>
             <option value="">Add from template…</option>
             {props.picks.filter((p) => !props.items.includes(p)).map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
@@ -116,9 +116,13 @@ export function FormFrame(props: { num: string; title: string; incidentName: str
   );
 }
 
-export const Box = (p: { n?: string; title: string; children: ReactNode; className?: string }) => (
-  <div className={'box ' + (p.className ?? '')}><div className="box-title">{p.n && <span className="box-n">{p.n}.</span>} {p.title}</div>{p.children}</div>
-);
+/** Numbered ICS form box. The title labels the group, so a lone unlabeled input inside is announced with it. */
+export const Box = (p: { n?: string; title: string; children: ReactNode; className?: string }) => {
+  const id = useId();
+  return (
+    <div className={'box ' + (p.className ?? '')} role="group" aria-labelledby={id}><div className="box-title" id={id}>{p.n && <span className="box-n">{p.n}.</span>} {p.title}</div>{p.children}</div>
+  );
+};
 
 export const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short', hour12: false }) : '');
 export const fmtTime = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false }) : '');

@@ -1,3 +1,4 @@
+import { BackIcon } from '../components/icons';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useIncident, useOp, useTable, usePickList } from '../lib/hooks';
@@ -55,14 +56,14 @@ export function FieldPage() {
   return (
     <div className="field-app">
       <header className="field-head">
-        <Link to="/">←</Link>
-        <div><b>{incident.exercise ? 'EXERCISE · ' : ''}{displayName(incident.name, incident.exercise)}</b><div className="muted small-print">Op period {op.number} · ends {fmtTime(op.end)}</div></div>
+        <Link to="/" aria-label="All incidents" title="All incidents"><BackIcon width={22} height={22} /></Link>
+        <div><b>{displayName(incident.name, incident.exercise)}</b><div className="muted small-print">{incident.exercise && <><span className="tag">Exercise</span> · </>}Op period {op.number} · ends {fmtTime(op.end)}</div></div>
         <ShareIncidentButton incident={incident} label="QR" />
         <SyncBadge incident={incident} />
       </header>
       <div className="field-body">
         <div className="row">
-          <select value={teamId} onChange={(e) => setTeamId(e.target.value)}>
+          <select aria-label="Your team" value={teamId} onChange={(e) => setTeamId(e.target.value)}>
             <option value="">Choose your team…</option>
             {teams.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.type})</option>)}
           </select>

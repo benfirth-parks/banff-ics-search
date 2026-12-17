@@ -1,3 +1,4 @@
+import { QrIcon } from './icons';
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import qrcode from 'qrcode-generator';
@@ -37,7 +38,7 @@ async function qrPng(text: string, title: string, code: string, role: JoinRole):
 export function ShareIncidentButton({ incident, className, label = 'Share / QR' }: { incident: Incident; className?: string; label?: string }) {
   const [open, setOpen] = useState(false);
   return <>
-    <button type="button" className={className ?? 'share-btn'} onClick={() => setOpen(true)} title="Share this incident by QR code or link" aria-label="Share incident by QR code">▦<span className="share-label"> {label}</span></button>
+    <button type="button" className={className ?? 'share-btn'} onClick={() => setOpen(true)} title="Share this incident by QR code or link" aria-label="Share incident by QR code"><QrIcon /><span className="share-label"> {label}</span></button>
     {open && createPortal(<ShareIncidentDialog incident={incident} onClose={() => setOpen(false)} />, document.body)}
   </>;
 }
