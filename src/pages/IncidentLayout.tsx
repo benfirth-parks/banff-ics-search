@@ -6,7 +6,7 @@ import { startSync, stopSync } from '../lib/sync';
 import { SyncBadge } from '../components/SyncBadge';
 import { ShareIncidentButton } from '../components/ShareIncident';
 import { displayName, fmt } from '../components/ui';
-import { purgeDate, reopenIncident } from '../lib/iap';
+import { purgeDate, reopenIncident } from '../lib/retention';
 
 export interface Ctx { incident: Incident; op: OpPeriod; update: (c: Partial<OpPeriod>) => void }
 export const useCtx = () => useOutletContext<Ctx>();

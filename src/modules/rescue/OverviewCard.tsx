@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useCtx } from '../../pages/IncidentLayout';
 import { useTable } from '../../lib/hooks';
 import { fmtTime } from '../../components/ui';
-import { PatientBoard, triageClass } from './RescuePage';
+import { PatientBoard, triageClass } from './PatientBoard';
 import { TRIAGE } from './types';
 import './rescue.css';
 

@@ -6,7 +6,7 @@ import { positionTitle } from '../data/positions';
 import { RescueOverviewCard } from '../modules/rescue/OverviewCard';
 import { AvyOverviewCard } from '../avalanche/AvyOverviewCard';
 import { AvControlSummary } from '../modules/avcontrol/AvControlSummary';
-import { closeIncident, RETENTION_DAYS } from '../lib/iap';
+import { closeIncident, RETENTION_DAYS } from '../lib/retention';
 
 export function Overview() {
   const { incident, op } = useCtx();

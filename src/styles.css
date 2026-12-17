@@ -108,7 +108,7 @@ tr.warn td { background: var(--warn) !important; } tr.current td { background: #
 .subtabs button:hover { background: rgba(255,255,255,.7); border-color: transparent; }
 .subtabs button.on { background: #fff; color: var(--brand); border-color: var(--line); box-shadow: var(--shadow); font-weight: 700; }
 .sync { font-size: 0.78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; white-space: nowrap; }
-.sync.synced { color: #9fe3a6; } .sync.offline, .sync.syncing { color: var(--accent); } .sync.error { color: #ffb4ab; } .sync.local-only { color: #c9d6cc; }
+.sync.synced { color: #9fe3a6; } .sync.offline, .sync.syncing { color: var(--accent); } .sync.error { color: #ffb4ab; }
 
 /* Home */
 .home { max-width: 1040px; margin: 0 auto; padding: 20px 16px 80px; }

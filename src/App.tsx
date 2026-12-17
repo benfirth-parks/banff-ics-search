@@ -10,11 +10,11 @@ import { CluesPage } from './pages/CluesPage';
 import { SubjectPage } from './pages/SubjectPage';
 import { ReferencePage } from './pages/ReferencePage';
 import { FieldPage } from './pages/FieldPage';
-import { PrintIap } from './pages/PrintIap';
+const PrintIap = lazy(() => import('./pages/PrintIap').then((m) => ({ default: m.PrintIap })));
 import { JoinPage } from './pages/JoinPage';
 const RescuePage = lazy(() => import('./modules/rescue/RescuePage').then((m) => ({ default: m.RescuePage })));
 const AvalanchePage = lazy(() => import('./avalanche/AvalanchePage').then((m) => ({ default: m.AvalanchePage })));
-import { AvControlPage } from './modules/avcontrol/AvControlPage';
+const AvControlPage = lazy(() => import('./modules/avcontrol/AvControlPage').then((m) => ({ default: m.AvControlPage })));
 const SearchMapTab = lazy(() => import('./searchmap/SearchMapTab').then((m) => ({ default: m.SearchMapTab })));
 
 export function App() {
@@ -25,7 +25,7 @@ export function App() {
         <Route path="/reference" element={<ReferencePage />} />
         <Route path="/join/:code" element={<JoinPage />} />
         <Route path="/i/:incidentId/field" element={<FieldPage />} />
-        <Route path="/i/:incidentId/print" element={<PrintIap />} />
+        <Route path="/i/:incidentId/print" element={<Suspense fallback={<p className="pad">Loading IAP…</p>}><PrintIap /></Suspense>} />
         <Route path="/i/:incidentId" element={<IncidentLayout />}>
           <Route index element={<Overview />} />
           <Route path="forms/:form?" element={<FormsPage />} />
@@ -34,7 +34,7 @@ export function App() {
           <Route path="map" element={<Suspense fallback={<p>Loading map…</p>}><SearchMapTab /></Suspense>} />
           <Route path="rescue/:tab?" element={<Suspense fallback={<p>Loading…</p>}><RescuePage /></Suspense>} />
           <Route path="avalanche" element={<Suspense fallback={<p>Loading…</p>}><AvalanchePage /></Suspense>} />
-          <Route path="avcontrol" element={<AvControlPage />} />
+          <Route path="avcontrol" element={<Suspense fallback={<p>Loading…</p>}><AvControlPage /></Suspense>} />
           <Route path="clues" element={<CluesPage />} />
           <Route path="subject" element={<SubjectPage />} />
           <Route path="reference" element={<ReferencePage />} />

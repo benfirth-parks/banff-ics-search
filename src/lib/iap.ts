@@ -1,11 +1,9 @@
-// IAP output: attachments, IC sign-off lock, combined PDF, close-out and 14-day purge.
+// IAP output: attachments, IC sign-off lock and the combined PDF. Close-out and the 14-day purge are in retention.ts.
 import { PDFDocument } from 'pdf-lib';
 import { toCanvas } from 'html-to-image';
 import { db, uid, nowIso, patch, save, softDelete } from '../db/db';
-import type { Attachment, Incident, OpPeriod } from '../db/types';
+import type { Attachment, OpPeriod } from '../db/types';
 
-export const RETENTION_DAYS = 14;
-export const purgeDate = (closedAt: string) => new Date(new Date(closedAt).getTime() + RETENTION_DAYS * 86400_000);
 export const iapTitle = (op: OpPeriod) => `Incident Action Plan - Operational Period ${op.number}`;
 
 export async function addAttachment(op: OpPeriod, kind: Attachment['kind'], file: File) {
@@ -26,27 +24,6 @@ export async function finalizeIap(op: OpPeriod, icName: string) {
 }
 export async function unlockIap(op: OpPeriod) {
   await patch<OpPeriod>('opPeriods', op.id, { finalizedAt: undefined, finalizedBy: undefined });
-}
-
-export async function closeIncident(incident: Incident) {
-  await patch<Incident>('incidents', incident.id, { closedAt: nowIso() });
-}
-export async function reopenIncident(incident: Incident) {
-  await patch<Incident>('incidents', incident.id, { closedAt: undefined });
-}
-
-/** Delete every record of incidents closed more than RETENTION_DAYS ago. Runs at app start. */
-export async function purgeExpiredIncidents() {
-  const now = Date.now();
-  const expired = (await db.incidents.toArray()).filter((i) => i.closedAt && purgeDate(i.closedAt).getTime() <= now);
-  for (const inc of expired) {
-    for (const t of db.tables) {
-      if (t.name === 'incidents') continue;
-      if (t.schema.indexes.some((ix) => ix.name === 'incidentId')) await t.where('incidentId').equals(inc.id).delete();
-    }
-    await db.incidents.delete(inc.id);
-  }
-  return expired.length;
 }
 
 const PAGE_W = 612, PAGE_H = 792, MARGIN = 24; // US letter, points

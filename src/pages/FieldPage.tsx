@@ -8,7 +8,6 @@ import { getPosition, latLon } from '../lib/device';
 import { fmtTime, displayName, Status } from '../components/ui';
 import { SyncBadge } from '../components/SyncBadge';
 import { ShareIncidentButton } from '../components/ShareIncident';
-import { syncEnabled } from '../lib/sync';
 import { ClueForm } from '../components/ClueForm';
 import { DebriefForm } from '../components/DebriefForm';
 import { AvyFieldPanel } from '../avalanche/AvyFieldPanel';
@@ -91,7 +90,7 @@ export function FieldPage() {
               <div className="big-buttons">{statuses.map((s) => (
                 <button key={s} className={/assist/i.test(s) ? 'danger-btn' : ''} style={/assist/i.test(s) ? { order: -1 } : undefined} disabled={!!busy} onClick={() => checkIn(s)}>{busy === s ? 'Sending…' : s}</button>
               ))}</div>
-              <ul className="feed">{myCheckIns.map((c) => <li key={c.id}><b>{fmtTime(c.time)}</b> {c.status} {c.message && `· ${c.message}`} <span className="muted">{latLon(c.lat, c.lon)}</span>{c.dirty && syncEnabled ? ' ⏳' : ''}</li>)}</ul>
+              <ul className="feed">{myCheckIns.map((c) => <li key={c.id}><b>{fmtTime(c.time)}</b> {c.status} {c.message && `· ${c.message}`} <span className="muted">{latLon(c.lat, c.lon)}</span>{c.dirty ? ' ⏳' : ''}</li>)}</ul>
             </section>
             {avc && <AvControlFieldPanel incidentId={incident.id} opPeriodId={op.id} teamName={team.name} />}
             <div className="big-buttons">

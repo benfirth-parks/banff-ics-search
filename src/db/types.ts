@@ -10,8 +10,7 @@ export interface BaseRecord {
   fieldTs?: Record<string, string>; // when each field was last changed (for merging)
 }
 
-/** Incident types. v1 only supports missing-person, but the field exists so
- * other types (avalanche, technical rescue, wildfire support) can be added. */
+/** Incident types. Each has its own tab and tabletop exercise. */
 export type IncidentType = 'missing-person' | 'avalanche-control' | 'large-rescue' | 'avalanche';
 
 export interface Incident extends BaseRecord {
@@ -295,7 +294,7 @@ export interface StaffMember { id: string; name: string; callSign: string; agenc
 export interface RadioChannel { id: string; channel: string; name: string; rxFreq: string; txFreq: string; tone: string; mode: string; func: string; system?: string; assignment?: string; remarks?: string }
 export interface AircraftCompany { id: string; name: string; base: string; phone: string; aircraft: string; capabilities: string }
 
-/** Map, photo, sketch or cover photo attached to one op period's IAP. Kept on this device only (not synced). */
+/** Map, photo, sketch or cover photo attached to one op period's IAP. The record syncs; the file travels separately (lib/files.ts). */
 export interface Attachment extends BaseRecord {
   opPeriodId: string;
   kind: 'map' | 'photo' | 'sketch' | 'cover';

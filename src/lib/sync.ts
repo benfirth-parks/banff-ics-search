@@ -9,10 +9,9 @@ import { mergeRecords, type Rec } from './merge';
 import { downloadMissing, uploadPending } from './files';
 
 const API = '/api/sync';
-export const syncEnabled = true;
 
 export type Lock = { device: string; name: string; since: string; until: number };
-export type SyncState = { status: 'local-only' | 'offline' | 'syncing' | 'synced' | 'error'; lastSync?: string; pending: number; error?: string; locks: Record<string, Lock> };
+export type SyncState = { status: 'offline' | 'syncing' | 'synced' | 'error'; lastSync?: string; pending: number; error?: string; locks: Record<string, Lock> };
 let state: SyncState = { status: 'offline', pending: 0, locks: {} };
 const listeners = new Set<(s: SyncState) => void>();
 const emit = (s: Partial<SyncState>) => { state = { ...state, ...s }; listeners.forEach((l) => l(state)); };
