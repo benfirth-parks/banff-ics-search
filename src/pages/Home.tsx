@@ -7,6 +7,7 @@ import { joinByCode } from '../lib/join';
 import { ShareIncidentButton } from '../components/ShareIncident';
 import { loadExercise, SCENARIOS } from '../data/scenario';
 import { fmt, displayName } from '../components/ui';
+import { PhoneIcon } from '../components/icons';
 import type { IncidentType } from '../db/types';
 import { AVC_SCENARIO, loadAvControlExercise } from '../modules/avcontrol/scenario';
 import { RESCUE_SCENARIOS, loadRescueExercise } from '../modules/rescue/scenario';
@@ -54,10 +55,10 @@ export function Home() {
               <div className="il-actions">
                 <div className="il-open">
                   <Link className="button primary-link" to={`/i/${i.id}`}>Command post</Link>
-                  <Link className="button" to={`/i/${i.id}/field`}>📱 Field</Link>
+                  <Link className="button" to={`/i/${i.id}/field`}><PhoneIcon /> Field</Link>
                 </div>
-                <ShareIncidentButton incident={i} className="button il-qr" label="Share QR code" />
-                <button className="link danger small il-del" onClick={async () => {
+                <ShareIncidentButton incident={i} className="button il-qr" label="QR code" />
+                <button className="link danger il-del" onClick={async () => {
                   const n = await unsyncedCount(i.id);
                   const warn = n ? `\n\nWARNING: ${n} change${n === 1 ? ' has' : 's have'} not synced yet and will be lost.` : '';
                   if (confirm(`Delete "${displayName(i.name, i.exercise)}" from this device?\n\nThis only removes it here. Other devices and the shared copy keep it; join again with code ${i.code} to get it back.${warn}`)) await deleteIncidentLocal(i.id);
@@ -109,7 +110,7 @@ export function Home() {
                 {AVY_SCENARIOS.map((s) => <option key={s.key} value={s.key}>{s.title}</option>)}
               </optgroup>
             </select></label>
-          <button className="primary" onClick={async () => {
+          <button onClick={async () => {
             const key = scenario === 'random' ? SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)]!.key : scenario;
             if (RESCUE_SCENARIOS.some((r) => r.key === key)) { const i = await loadRescueExercise(); return nav(`/i/${i.id}/rescue`); }
             if (AVY_SCENARIOS.some((s) => s.key === key)) { const i = await loadAvalancheExercise(); return nav(`/i/${i.id}/avalanche`); }
