@@ -91,8 +91,11 @@ export interface OpPeriod extends BaseRecord {
   siteSafetyPlanLocation: string;
   weather: string;
   iapComponents: string[];
+  /** Legacy single 'prepared by' (pre Dec 2026); forms now use `prepared`. */
   preparedBy: string;
   approvedBy: string;
+  /** Per-form sign-off: form key ('201', '205', '206-approved'…) -> who and when. */
+  prepared?: Record<string, { name: string; at: string }>;
   // ICS 201 (per period)
   actions: { time: string; action: string }[];
   // ICS 203 / 207: position key -> person

@@ -22,6 +22,7 @@ export const setLocks = (locks: Record<string, Lock>) => emit({ locks });
 export async function api<T>(body: Record<string, unknown>): Promise<T> {
   const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const ct = r.headers.get('content-type') ?? '';
+  if (r.status === 401 || r.status === 302) throw new Error('Parks sign-in needed: reload the app and sign in at the portal, then sync resumes');
   if (!ct.includes('json')) throw new Error(`Sync server unavailable (${r.status})`);
   const data = await r.json();
   if (!r.ok) throw new Error(data.error ?? `HTTP ${r.status}`);

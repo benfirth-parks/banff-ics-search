@@ -3,6 +3,7 @@ import { opLabel } from '../lib/hooks';
 import { defaultAirOps } from '../data/seed';
 import type { AirOps, AirCraftRow } from '../db/types';
 import type { FormProps } from './common';
+import { PreparedBy } from './PreparedBy';
 
 const craft: AirCraftRow = { reg: '', model: '', base: '', start: '', remarks: '' };
 const craftCols = [
@@ -16,7 +17,7 @@ export function Ics220({ incident, op, update }: FormProps) {
   const t = (k: keyof AirOps) => (v: string) => set({ [k]: v } as Partial<AirOps>);
   return (
     <FormFrame num="220" title="Air Operations Summary" incidentName={incident.name} opLabel={opLabel(op)}
-      footer={<Text label="Prepared by (name and position)" value={op.preparedBy} onCommit={(v) => update({ preparedBy: v })} />}>
+      footer={<PreparedBy op={op} update={update} form="220" role="name and position" />}>
       <div className="cols2">
         <Box n="3" title="Remarks (safety notes, hazards, etc.)">
           <Text multiline rows={4} value={a.remarks} onCommit={t('remarks')} />

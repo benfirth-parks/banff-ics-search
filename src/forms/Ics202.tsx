@@ -1,6 +1,7 @@
 import { FormFrame, Box, Text, Check, StringList, fmt } from '../components/ui';
 import { usePickList, opLabel } from '../lib/hooks';
 import type { FormProps } from './common';
+import { PreparedBy } from './PreparedBy';
 import { Link } from 'react-router-dom';
 import { PRIORITIES } from './Ppost';
 
@@ -11,10 +12,10 @@ export function Ics202({ incident, op, update }: FormProps) {
   const picks = usePickList('objectives');
   return (
     <FormFrame num="202" title="Incident Objectives" incidentName={incident.name} opLabel={opLabel(op)}
-      footer={<div className="cols2">
-        <Text label="Prepared by (Planning Section Chief)" value={op.preparedBy} onCommit={(v) => update({ preparedBy: v })} />
-        <Text label="Approved by (Incident Commander)" value={op.approvedBy} onCommit={(v) => update({ approvedBy: v })} />
-      </div>}>
+      footer={<>
+        <PreparedBy op={op} update={update} form="202" role="Planning Section Chief" />
+        <PreparedBy op={op} update={update} form="202-approved" label="Approved by (Incident Commander)" />
+      </>}>
       <Box n="2" title="Operational period"><div className="ro">{fmt(op.start)} to {fmt(op.end)}</div></Box>
       <Box title="Incident priorities">
         <div className="chips">{PRIORITIES.map((p) => (

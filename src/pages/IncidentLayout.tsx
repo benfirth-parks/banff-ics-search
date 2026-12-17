@@ -41,7 +41,7 @@ export function IncidentLayout() {
             <span className="inc-meta">Code <code>{incident.code}</code> · Op period {op.number} · ends {fmt(op.end)}</span>
           </div>
           <ShareIncidentButton incident={incident} label="QR" />
-          <SyncBadge />
+          <SyncBadge incident={incident} />
         </header>
         <nav className="tabs" aria-label="Incident sections">
           <NavLink end to="">Overview</NavLink>

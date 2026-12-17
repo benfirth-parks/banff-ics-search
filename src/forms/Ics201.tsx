@@ -4,6 +4,7 @@ import type { Incident, ResourceRow } from '../db/types';
 import { orgPositions } from '../data/positions';
 import { useTable, usePickList, opLabel } from '../lib/hooks';
 import type { FormProps } from './common';
+import { PreparedBy } from './PreparedBy';
 
 export function Ics201({ incident, op, update }: FormProps) {
   const resources = useTable('resources', incident.id);
@@ -12,7 +13,7 @@ export function Ics201({ incident, op, update }: FormProps) {
   const filled = orgPositions(op.org).filter((p) => op.org[p.key]?.name);
   return (
     <FormFrame num="201" title="Incident Briefing" incidentName={incident.name} opLabel={opLabel(op)}
-      footer={<Text label="Prepared by (name / position)" value={op.preparedBy} onCommit={(v) => update({ preparedBy: v })} />}>
+      footer={<PreparedBy op={op} update={update} form="201" role="name / position" />}>
       <div className="cols3">
         <Box n="1" title="Incident name"><Text value={incident.name} onCommit={(v) => upInc({ name: v })} /></Box>
         <Box n="2" title="Incident number"><Text value={incident.number} onCommit={(v) => upInc({ number: v })} /></Box>

@@ -1,11 +1,12 @@
 import { FormFrame, Box, Text, RowTable, Check } from '../components/ui';
 import { opLabel } from '../lib/hooks';
 import type { FormProps } from './common';
+import { PreparedBy } from './PreparedBy';
 
 export function Ics206({ incident, op, update }: FormProps) {
   return (
     <FormFrame num="206" title="Medical Plan" incidentName={incident.name} opLabel={opLabel(op)}
-      footer={<Text label="Prepared by (Medical Unit Leader) / reviewed by Safety Officer" value={op.preparedBy} onCommit={(v) => update({ preparedBy: v })} />}>
+      footer={<><PreparedBy op={op} update={update} form="206" role="Medical Unit Leader" /><PreparedBy op={op} update={update} form="206-approved" label="Approved by (Safety Officer)" /></>}>
       <Box n="3" title="Medical aid stations">
         <RowTable rows={op.aidStations} onChange={(aidStations) => update({ aidStations })} addLabel="Aid station"
           blank={{ name: '', location: '', contact: '', paramedics: false }}

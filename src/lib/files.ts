@@ -7,6 +7,8 @@ import { db, patch } from '../db/db';
 import type { Attachment } from '../db/types';
 
 export const MAX_BYTES = 5_500_000;
+/** Same allow-list as netlify/functions/file.mts. */
+export const ALLOWED_MIME = /^(image\/(png|jpe?g|gif|webp|heic|heif|avif)|application\/pdf)$/;
 const url = (code: string, fileId: string) => `/api/file?code=${encodeURIComponent(code)}&id=${encodeURIComponent(fileId)}`;
 
 /** Upload files this device added and hasn't shared yet. */
@@ -16,6 +18,8 @@ export async function uploadPending(incidentId: string, code: string) {
     if (a.data!.size > MAX_BYTES) continue;
     if (!a.shared) {
       const r = await fetch(url(code, a.fileId), { method: 'PUT', body: a.data, headers: { 'content-type': a.mime } });
+      // Refused for what it is (type or size): keep it on this device and carry on.
+      if (r.status === 415 || r.status === 413) { await db.attachments.update(a.id, { uploaded: 1 }); continue; }
       if (!r.ok) throw new Error(`Upload failed (${r.status})`);
       await patch<Attachment>('attachments', a.id, { shared: true });
     }

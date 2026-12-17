@@ -3,10 +3,12 @@ import { PDFDocument } from 'pdf-lib';
 import { toCanvas } from 'html-to-image';
 import { db, uid, nowIso, patch, save, softDelete } from '../db/db';
 import type { Attachment, OpPeriod } from '../db/types';
+import { ALLOWED_MIME } from './files';
 
 export const iapTitle = (op: OpPeriod) => `Incident Action Plan - Operational Period ${op.number}`;
 
 export async function addAttachment(op: OpPeriod, kind: Attachment['kind'], file: File) {
+  if (!ALLOWED_MIME.test(file.type)) throw new Error(`${file.name}: only images (PNG, JPEG, GIF, WebP, HEIC) and PDFs can be attached.`);
   if (kind === 'cover') {
     const old = await db.attachments.where('opPeriodId').equals(op.id).filter((a) => a.kind === 'cover' && !a.deleted).primaryKeys();
     for (const id of old) await softDelete('attachments', id);
@@ -20,7 +22,8 @@ export async function addAttachment(op: OpPeriod, kind: Attachment['kind'], file
 
 /** IC approves the IAP: records who and when, and locks the period's forms. */
 export async function finalizeIap(op: OpPeriod, icName: string) {
-  await patch<OpPeriod>('opPeriods', op.id, { finalizedAt: nowIso(), finalizedBy: icName, approvedBy: icName });
+  const at = nowIso();
+  await patch<OpPeriod>('opPeriods', op.id, { finalizedAt: at, finalizedBy: icName, approvedBy: icName, prepared: { ...(op.prepared ?? {}), '202-approved': { name: icName, at } } });
 }
 export async function unlockIap(op: OpPeriod) {
   await patch<OpPeriod>('opPeriods', op.id, { finalizedAt: undefined, finalizedBy: undefined });

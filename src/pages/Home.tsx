@@ -70,7 +70,7 @@ export function Home() {
       <div className="home-grid">
         <section className="card">
           <h2>Join an incident</h2>
-          <label className="field"><span>Incident code</span><input value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. ELK-4821" onKeyDown={(e) => e.key === 'Enter' && join()} /></label>
+          <label className="field"><span>Incident code</span><input value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. ELK-4821-K7PQ" onKeyDown={(e) => e.key === 'Enter' && join()} /></label>
           <div className="segmented" role="radiogroup" aria-label="Join as">
             <label><input type="radio" name="role" checked={role === 'command'} onChange={() => setRole('command')} /> Command post</label>
             <label><input type="radio" name="role" checked={role === 'field'} onChange={() => setRole('field')} /> Field team (phone)</label>

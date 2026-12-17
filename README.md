@@ -66,8 +66,9 @@ each incident:
 - Training use only, as in the source project. Sweep widths are exercise values.
 
 ## Sign-in
-No accounts. Each incident gets a shared code (e.g. `ELK-4821`) shown in the
-top bar. Others join with that code as Command post or Field team.
+No accounts. Each incident gets a shared code (e.g. `ELK-4821-K7PQ`) shown in the
+top bar. The sync and file endpoints sit behind the same Parks password as the
+pages, and a connection that tries many unknown codes is cut off for an hour. Others join with that code as Command post or Field team.
 
 ## Sync
 Data is stored on the device first (IndexedDB), so everything works offline.

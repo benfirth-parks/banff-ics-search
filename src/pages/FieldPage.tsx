@@ -58,7 +58,7 @@ export function FieldPage() {
         <Link to="/">←</Link>
         <div><b>{incident.exercise ? 'EXERCISE · ' : ''}{displayName(incident.name, incident.exercise)}</b><div className="muted small-print">Op period {op.number} · ends {fmtTime(op.end)}</div></div>
         <ShareIncidentButton incident={incident} label="QR" />
-        <SyncBadge />
+        <SyncBadge incident={incident} />
       </header>
       <div className="field-body">
         <div className="row">

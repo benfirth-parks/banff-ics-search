@@ -15,9 +15,14 @@
  *    who would have been sent to sign in. If the portal can't be reached, the
  *    password part stays open, so a portal outage never locks out an app.
  *
- * Paths that other apps, servers and services call (APIs, data files, Netlify
+ * Paths that other apps, servers and services call (data files, Netlify
  * functions, the portal tracker) are left out in `config` below. No secrets
  * live here: apps only hold the portal's public key.
+ *
+ * Banff ICS differs from the master copy in one way: /api/* is NOT excluded,
+ * so the incident sync and file endpoints need the same Parks pass as the
+ * app's pages (the app calls them same-origin, so the cookie goes along).
+ * Keep that when copying a new master in.
  */
 
 export const PORTAL = "https://banff-app-portal.netlify.app"
@@ -136,5 +141,5 @@ export const config = {
   // /pass is the portal sign-in page, open so travellers can reach it.
   // /kids is the portal's kids game page: open to anyone, anywhere, with no
   // password. No other Parks app has a /kids path, so this changes nothing there.
-  excludedPath: ["/api/*", "/.netlify/*", "/data/*", "/t.js", "/pass", "/kids", "/kids/*"],
+  excludedPath: ["/.netlify/*", "/data/*", "/t.js", "/pass", "/kids", "/kids/*"],
 }

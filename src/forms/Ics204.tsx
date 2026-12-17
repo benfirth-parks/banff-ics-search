@@ -3,6 +3,7 @@ import { patch, save, uid, nowIso, softDelete } from '../db/db';
 import type { Assignment, Team } from '../db/types';
 import { opLabel, useTable } from '../lib/hooks';
 import type { FormProps } from './common';
+import { PreparedBy } from './PreparedBy';
 
 export function newAssignment(incidentId: string, opPeriodId: string, n: number): Assignment {
   return {
@@ -35,7 +36,7 @@ function One({ a, teams, channels, incident, op, update }: FormProps & { a: Assi
   const team = teams.find((t) => t.id === a.teamId);
   return (
     <FormFrame num="204" title={`Assignment List · Assignment ${a.number}`} incidentName={incident.name} opLabel={opLabel(op)}
-      footer={<Text label="Prepared by (Resources Unit Leader)" value={op.preparedBy} onCommit={(v) => update({ preparedBy: v })} />}>
+      footer={<PreparedBy op={op} update={update} form="204" role="Resources Unit Leader" />}>
       <div className="cols4">
         <Box n="1" title="Assignment #"><Text value={a.number} onCommit={(v) => up({ number: v })} /></Box>
         <Box n="2" title="Branch"><Text value={a.branch} onCommit={(v) => up({ branch: v })} /></Box>
